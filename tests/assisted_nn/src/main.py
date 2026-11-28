@@ -158,7 +158,7 @@ This is pearson and spearman correlation between the predicted and actual errors
         target_columns.append(column)
         pearson_correlation = true_error[f'{(column)}'].corr(pred_error[f"{column}"], method="pearson")
         spearman_correlation= true_error[f"{column}"].corr(pred_error[f"{column}"], method="spearman")
-        report += f"\n|{column} | {spearman_correlation} | {pearson_correlation} | "
+        report += f"\n|{column} | {spearman_correlation:.4f} | {pearson_correlation:.4f} | "
     
     # printing the report into terminal
     console.print("\n\n")

@@ -4,9 +4,9 @@ This is pearson and spearman correlation between the predicted and actual errors
 
 | Target Name | Spearman | Pearson |
 |-------------|----------|---------|
-|max_stress_von_mises_error | 0.8807507424757357 | 0.8915118084496757 | 
-|max_deformation_error | 0.41418467635056233 | 0.5312521801480281 | 
-|mode_1_freq_error | 0.8971565038250077 | 0.9697740684264207 | 
-|mode_2_freq_error | 0.9202351428308994 | 0.9858720169826973 | 
-|mode_3_freq_error | 0.9433855143968123 | 0.9532298905596125 | 
-|mode_4_freq_error | 0.9479886452606211 | 0.9748412364238684 | 
+|max_stress_von_mises_error | 0.8808 | 0.8915 | 
+|max_deformation_error | 0.4142 | 0.5313 | 
+|mode_1_freq_error | 0.8972 | 0.9698 | 
+|mode_2_freq_error | 0.9202 | 0.9859 | 
+|mode_3_freq_error | 0.9434 | 0.9532 | 
+|mode_4_freq_error | 0.9480 | 0.9748 | 

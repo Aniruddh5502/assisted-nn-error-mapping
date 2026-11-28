@@ -30,7 +30,7 @@ This is the correlation betwee
     print(f"Rows: {len(data)}")
     rows = len(data)
     for row in range(rows):
-        report += f"\n|{data.iloc[row,0]}|{data.iloc[row,1]}|{data.iloc[row, 3]}|"
+        report += f"\n|{data.iloc[row,0]}|{data.iloc[row,1]:.4f}|{data.iloc[row, 3]:.4f}|"
     
     console.print(Markdown(report))
     

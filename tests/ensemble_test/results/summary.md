@@ -15,18 +15,18 @@
 
 ## Training
 - **Ensemble: 10 models, 14140 total params**
-- **Training complete. Best val loss: 0.000086**
+- **Training complete. Best val loss: 0.000084**
 
 ## Evaluation: Variance vs Absolute Error Correlation
 
 | Target | Spearman rho | Pearson r |
 |--------|------------|-----------|
-| max_stress_von_mises | 0.367410 | 0.343070 |
-| max_deformation | 0.019806 | 0.578012 |
-| mode_1_freq | 0.435909 | 0.552049 |
-| mode_2_freq | 0.423147 | 0.372891 |
-| mode_3_freq | 0.428031 | 0.414609 |
-| mode_4_freq | 0.464312 | 0.445830 |
+| max_stress_von_mises | 0.403149 | 0.453816 |
+| max_deformation | 0.291101 | 0.677987 |
+| mode_1_freq | 0.399524 | 0.527501 |
+| mode_2_freq | 0.429887 | 0.475462 |
+| mode_3_freq | 0.347876 | 0.547928 |
+| mode_4_freq | 0.327714 | 0.268732 |
 
 ## Interpretation
 - **Spearman rho (0.3-0.4)**: Moderate monotonic relationship between ensemble variance and absolute error
