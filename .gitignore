@@ -47,3 +47,4 @@ scripts/ansys_apis.md
 *.gz
 *.xdv
 *.blg
+*.synctex
