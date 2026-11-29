@@ -46,3 +46,4 @@ scripts/ansys_apis.md
 *.spl
 *.gz
 *.xdv
+*.blg
