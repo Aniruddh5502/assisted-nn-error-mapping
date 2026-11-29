@@ -71,14 +71,14 @@ root
 ### Assisted Neural Network
 This is the succesfull experiment where I got majority of the outputs with better correlation. And here are the results that I got.
 
-| Ouput Dimension | Pearson Correlation | Spearman Correlation |
-|---|---|---|
-| max stress von mises error | 0.89 | 0.88 |
-| max deformation error | 0.53 | 0.41 |
-| mode 1 frequency error | 0.97 | 0.90 |
-| mode 2 frequency error | 0.99 | 0.92 |
-| mode 3 frequency error | 0.95 | 0.94 |
-| mode 4 frequency error | 0.97 | 0.95 |
+| Target Name | Spearman | Pearson |
+|-------------|----------|---------|
+|max_stress_von_mises_error | 0.5597 | 0.6045 | 
+|max_deformation_error | 0.6690 | 0.5642 | 
+|mode_1_freq_error | 0.5182 | 0.6270 | 
+|mode_2_freq_error | 0.5623 | 0.7410 | 
+|mode_3_freq_error | 0.3046 | 0.5623 | 
+|mode_4_freq_error | 0.5229 | 0.6144 | 
 
 
 ### SNGP Error Estimation
