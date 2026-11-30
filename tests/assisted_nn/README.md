@@ -51,3 +51,8 @@ After running the experiment, a detailed report is generated at:
 `reports/correlation-report.md`
 
 The report contains Pearson and Spearman correlation coefficients for each target variable, indicating the reliability of the error estimation.
+
+# Result Reporting
+1. Correlation between predicted error and actual absolute error
+2. MAE + RMSE both in normalized value as ensemble test doesn't have physical unit compariosn.
+3. Calibration curve.
