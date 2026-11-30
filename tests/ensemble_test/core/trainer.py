@@ -7,9 +7,12 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 import numpy as np
 from pathlib import Path
+from rich.console import Console
 import json
 import os
-from core.model import Ensemble
+from ensemble_test.core.model import Ensemble
+
+console = Console()
 
 # Project root (where this repo is)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -78,7 +81,7 @@ class EnsembleTrainer:
         self,
         train_loader: DataLoader,
         val_loader: DataLoader,
-        epochs: int = 200,
+        epochs: int = 100,
         patience: int = 50,
         save_dir: str = None,
     ) -> dict:
@@ -92,6 +95,9 @@ class EnsembleTrainer:
         patience_counter = 0
         best_state = None
 
+
+        console.print("[x][dim]  Starting to fit the model(ensemble).[/]")
+
         for epoch in range(1, epochs + 1):
             train_loss = self.train_epoch(train_loader)
             val_loss = self.validate(val_loader)
@@ -100,7 +106,7 @@ class EnsembleTrainer:
             self.history["val_loss"].append(val_loss)
 
             if epoch % 20 == 0 or epoch == 1:
-                print(f"Epoch {epoch:3d} | Train: {train_loss:.6f} | Val: {val_loss:.6f}")
+                console.print(f"[x]  > [dim]Epoch {epoch:3d} | Train: {train_loss:.4f} | Val: {val_loss:.4f}[/]")
 
             # Early stopping
             if val_loss < best_val:

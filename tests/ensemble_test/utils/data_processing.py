@@ -8,8 +8,8 @@ from pathlib import Path
 import json
 
 # Project root (where this repo is)
-PROJECT_ROOT    =   Path(__file__).resolve().parents[1] # this one indicates to ensemble_test/
-ROOT            =   Path(__file__).resolve().parents[3] # this one is the repo root
+from ensemble_test.utils.paths import PROJECT_ROOT, TEST_ROOT, data
+
 
 INPUT_COLS = ["beam_width", "beam_length", "fillet_radius", "beam_height"]
 TARGET_COLS = [
@@ -21,8 +21,8 @@ TARGET_COLS = [
     "mode_4_freq",
 ]
 
-RAW_DATA_PATH = ROOT / "data" / "raw" / "inputs.csv"
-DATA_DIR = ROOT / "data"
+RAW_DATA_PATH = PROJECT_ROOT / "data" / "raw" / "inputs.csv"
+DATA_DIR = data
 
 
 def load_and_clean(raw_path: Path) -> pd.DataFrame:
@@ -76,7 +76,6 @@ def prepare_data(
 
     # Load and clean
     df = load_and_clean(raw_path)
-    print(f"Loaded {len(df)} samples after cleaning")
 
     # Scale all columns (inputs + targets)
     all_cols = INPUT_COLS + TARGET_COLS
@@ -90,8 +89,7 @@ def prepare_data(
     train_df, val_df, test_df = split_train_val_test(
         df_scaled, train_ratio, val_ratio, seed
     )
-    print(f"Split: train={len(train_df)}, val={len(val_df)}, test={len(test_df)}")
-
+    
     # Save splits
     train_df.to_csv(out_path / "train.csv", index=False)
     val_df.to_csv(out_path / "val.csv", index=False)
