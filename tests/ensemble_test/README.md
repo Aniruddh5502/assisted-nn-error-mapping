@@ -54,7 +54,7 @@ python -m ensemble_test.src.main
 
 ## Results
 - `results/Ensemble-Variance-Error-Estimate.md` — Full report containing correlation data, MAE/RMSE tables, calibration bin data, and summary metrics.
-- Correlation coefficients (Pearson & Spearman) per target: `max_stress_von_mises`, `max_deformation`, `mode_1_freq`, `mode_2_freq`, `mode_3_freq`, `mode_4_freq`.
+- Correlation coefficients (Pearson & Spearman) per target.
 - Calibration plots showing the relationship between predicted ensemble spread and actual prediction error.
 
 
