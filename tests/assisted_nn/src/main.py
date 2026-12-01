@@ -157,7 +157,8 @@ def main():
             correlation_df = correlation["content"]
             
             # let's see and print it
-            console.print(Markdown(correlation_df.to_markdown()))
+            console.print(f"\n\n# Assisted Neural Network methods error prediction correlation\n")
+            console.print(correlation_df.to_markdown())
             # saving correlation analysis
             with open(results_folder/"correlation_result.md", 'w', encoding='utf-8') as f:
                 f.write(correlation_df.to_markdown())
