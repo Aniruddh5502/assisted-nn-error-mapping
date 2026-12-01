@@ -88,6 +88,15 @@ def train_ensemble(
         "error":None,
     }
 
+def plot_calibration_curve()->dict:
+    """This function takes the bin data from calibration and plots them
+    And stores them in ensemble_test/plots/ folder"""
+    
+    return {
+        "success":True,
+        "content":"stub",
+        "error":None,
+    }
 
 def evaluation(ensemble_size:int=10, 
                device:str="cpu",
@@ -279,7 +288,7 @@ def evaluation(ensemble_size:int=10,
             "correlation_data": results_df,
             "mae_rmse_data": mae_rmse_df,  # Proper table for global errors
             "calibration_bin_data": all_bin_data,
-            "summary_metrics": summary_df, # Fixed typo here
+            "summary_metrics": summary_df,
         },
         "error": None,
     }
@@ -306,18 +315,18 @@ def report_generation(evaluation_results:dict|None=None)->dict:
     
     calibration = ""
     for names in TARGET_COLS:
-        calibration += f"### {names}:\n{evaluation_results["content"]["calibration_bin_data"][names]}\n\n"
+        calibration += f"### {names}:\n{evaluation_results["content"]["calibration_bin_data"][names].to_markdown()}\n\n"
 
     report = f"""
 # {evaluation_results["content"]["reference"]}
 
 ## Correlation Data
 
-{evaluation_results["content"]["correlation_data"]}
+{evaluation_results["content"]["correlation_data"].to_markdown()}
 
 ## MAE/RMSE Actual
 
-{evaluation_results["content"]["mae_rmse_data"]}
+{evaluation_results["content"]["mae_rmse_data"].to_markdown()}
 
 ## Calibration Bin Data
 
@@ -325,21 +334,30 @@ def report_generation(evaluation_results:dict|None=None)->dict:
 
 ## Summary Metrics
 
-{evaluation_results["content"]["summary_metrics"]}
+{evaluation_results["content"]["summary_metrics"].to_markdown()}
     """
     
+    # Global reports direcotry. for the main project
     report_dir = PROJECT_ROOT / "reports"
+    
+    # Also save in the current test directory
+    report_dir_local = results
+    
     ensemble_report = "Ensemble-Variance-Error-Estimate.md"
     
     console.print(f"[x][dim]  Saving report in {report_dir}/{ensemble_report}[/]")
+    console.print(f"[x][dim]  Saving report in {report_dir_local}/{ensemble_report}[/]")
     try:
         with open(report_dir/ensemble_report, 'w', encoding='utf-8') as f:
             f.write(report)
+            
+        with open(report_dir_local/ensemble_report, 'w', encoding='utf-8') as f:
+            f.write(report)
+        
         console.print(f"[x][dim]  Report saving successfull[/]")
     except Exception as e:
-        console.print(f"[x][dim]  Report saving failed[/]")
+        console.print(f"[x][dim]  Report saving failed: ERROR {e}[/]")
             
-    console.print(report)
     return {
         "success":True,
         "content":"Report Content",
