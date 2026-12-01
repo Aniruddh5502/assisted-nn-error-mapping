@@ -20,10 +20,10 @@ import pandas as pd
 import torch
 from pathlib import Path
 from torch.utils.data import TensorDataset, DataLoader
-
+from scipy.stats import spearmanr, pearsonr
 
 from assisted_nn.core.models import Primary, ErrorMapper
-from assisted_nn.utils.config import data_folder, accent, success, another, focus
+from assisted_nn.utils.config import data_folder, results_folder, accent, success, another, focus
 from assisted_nn.utils.analysis import (get_test_dl,
                                         get_actual_error_df,
                                         get_predicted_error_df)
@@ -39,36 +39,49 @@ report_dir.mkdir(exist_ok=True, parents=True)
 
 
 def correlation_analysis(true_error:pd.DataFrame, 
-                         pred_error:pd.DataFrame,
-                         report_dir:Path)->dict:
+                         pred_error:pd.DataFrame)->dict:
     """
     This function takes two error df prediction and comp
     """
-    target_columns = []
-    report = """
-# Assisted Neural Network Correlation Report
-This is pearson and spearman correlation between the predicted and actual errors produced by the Primary Model. And Predicted by the Error Mapper model.
-
-| Target Name | Spearman | Pearson |
-|-------------|----------|---------|"""
-
-    for column in true_error.columns:
-        target_columns.append(column)
-        pearson_correlation = true_error[f'{(column)}'].corr(pred_error[f"{column}"], method="pearson")
-        spearman_correlation= true_error[f"{column}"].corr(pred_error[f"{column}"], method="spearman")
-        report += f"\n|{column} | {spearman_correlation:.4f} | {pearson_correlation:.4f} | "
-    
-    # printing the report into terminal
-    console.print("\n\n")
-    console.print(Markdown(report))
-    
-    # storing the report
     try:
-        report_path = report_dir / "correlation-report.md"
-        with open(report_path, 'w', encoding='utf-8') as file:
-            file.write(report)    
+        # =============================================================
+        # converting to numpy arrays
+        # =============================================================
+        true_error_np = true_error.to_numpy()
+        pred_error_np = pred_error.to_numpy()
+        TARGET_COLS = [
+                "max_stress_von_mises",
+                "max_deformation",
+                "mode_1_freq",
+                "mode_2_freq",
+                "mode_3_freq",
+                "mode_4_freq",
+            ]
+        corr_results = []
+        for i, name in enumerate(TARGET_COLS):
+            true_pred = true_error_np[:, i]
+            model_pred = pred_error_np[:, i]
+            rho_s, p_s = spearmanr(true_pred, model_pred)
+            rho_p, p_p = pearsonr(true_pred, model_pred)
+            corr_results.append({
+                "target":name,
+                "spearman_rho":rho_s,
+                "spearman_p":p_s,
+                "pearson_rho":rho_p,
+                "pearson_p":p_p
+                })
+        # Now we create the correlation dataframe
+        correlation_df = pd.DataFrame(corr_results)
+        return {
+            "success":True,
+            "content":correlation_df,
+            "error":None
+        }
     except Exception as e:
-        console.print(f"[{accent}]ERROR: [/]{e}")
+        return {
+            "success":False,
+            "error":e
+        }
 
 def mae_rmse_metrics(actual_error_df:pd.DataFrame|None=None,
                      predicted_error_df:pd.DataFrame|None=None)->dict:
@@ -96,77 +109,76 @@ def main():
     2. MAE, RMSE computation
     3. Calibration Data.
     """
-    # =====================================================================
-    # Creating test dataloader
-    # =====================================================================
+    # This variable shall hold 3 analysis variables.
+    full_report = ""
+    
     try:
-        dataloader = get_test_dl(test_dataset_path=data_folder/"test.csv")
-        if dataloader["success"]==True:
-            test_dl = dataloader['content']
+        # =====================================================================
+        # Creating test dataloader
+        # =====================================================================
+        try:
+            dataloader = get_test_dl(test_dataset_path=data_folder/"test_df.csv")
+            if dataloader["success"]==True:
+                test_dl = dataloader['content']
+            else:
+                console.print(f"Error Occured while creating dataloader: {e}")
+        except Exception as e:
+            console.print(f"Error occured while creating dataloader: {e}")
+
+
+        # =====================================================================
+        # Getting Actual Error
+        # =====================================================================
+        result_actual = get_actual_error_df(test_dataloders=test_dl)
+        if result_actual["success"]==True:
+            actual_error_df = result_actual["content"]
         else:
-            console.print(f"Error Occured while creating dataloader: {e}")
+            console.print(f"[{another}]Unable to obtain actual error dataframe[/]")
+            return {"success":False}
+
+
+        # =====================================================================
+        # Getting Predicted Error using error mapper
+        # =====================================================================
+        results_pred = get_predicted_error_df(test_dataloaders=test_dl)
+        if results_pred["success"]==True:
+            predicted_error_df = results_pred["content"]
+        else:
+            console.print(f"[{another}]Unsable to obtain predicted error dataframe[/]")
+        
+        
+        # =====================================================================
+        # Correlation Analysis
+        # =====================================================================
+        correlation = correlation_analysis(true_error=actual_error_df,
+                                        pred_error=predicted_error_df)
+        if correlation["success"]==True:
+            # now get the correlation data
+            correlation_df = correlation["content"]
+            
+            # let's see and print it
+            console.print(Markdown(correlation_df.to_markdown()))
+            # saving correlation analysis
+            with open(results_folder/"correlation_result.md", 'w', encoding='utf-8') as f:
+                f.write(correlation_df.to_markdown())
+        else:
+            console.print(f"Correlation Analysis Failed")
+        return {
+            "success":True,
+            "content":"Stub",
+            "error":None,
+        }
+
     except Exception as e:
-        console.print(f"Error occured while creating dataloader: {e}")
-
-
-    # =====================================================================
-    # Getting Actual Error
-    # =====================================================================
-    result_actual = get_actual_error_df(test_dataloders=test_dl)
-    if result_actual["success"]==True:
-        actual_error_df = result_actual["content"]
-    else:
-        console.print(f"[{another}]Unable to obtain actual error dataframe[/]")
-        return {"success":False}
-
-
-    # =====================================================================
-    # Getting Predicted Error using error mapper
-    # =====================================================================
-    results_pred = get_predicted_error_df(test_dataloaders=test_dl)
-    if results_pred["success"]==True:
-        predicted_error_df = results_pred["content"]
-    else:
-        console.print(f"[{another}]Unsable to obtain predicted error dataframe[/]")
-    
-    
-    # =====================================================================
-    # Correlation Analysis
-    # =====================================================================
-    
-    return {
-        "success":True,
-        "content":"Stub",
-        "error":None,
-    }
+        console.print(f"Error Occured: {e}")
+        {
+            "success":False,
+            "error":e
+        }
 
 if __name__=="__main__":
     from rich.console import Console
     from rich.markdown import Markdown
     console = Console()
     
-    # Test Dataloader
-    dataloader = get_test_dl(test_dataset_path=data_folder/"test_df.csv")
-    if isinstance(dataloader["content"], DataLoader):
-        console.print(f"[{accent}]Test 1:[/]    [{success}]Dataloader function test succesfull[/]")
-    else:
-        console.print(f"[{accent}]Test 1:[/]    [{focus}] Dataloader function test failed[/]")
-    
-    # getting error predictions
-    actual_error_df = get_actual_error_df(dataloader["content"])
-    if isinstance(actual_error_df, pd.DataFrame):
-        console.print(f"[{accent}]Test 2:[/]    [{success}]Primary Model prediction test succesfull[/]")
-    else:
-        console.print(f"[{accent}]Test 2:[/]    [{focus}]Primary Model prediction failed")
-    print(actual_error_df.describe())
-    
-    # predicting errors with error mapper
-    pred_error_df = get_predicted_error_df(dataloader["content"])
-    if isinstance(pred_error_df, pd.DataFrame):
-        console.print(f"[{accent}]Test 3:[/]    [{success}]Error Mapper models prediction succesfull")
-    else:
-        console.print(f"[{accent}]Test 3:[/]    [{focus}]Error Mapper model prediction failed.")
-        
-    # now the correlation analysis
-    correlation_result = correlation_analysis(actual_error_df, pred_error_df, report_dir=report_dir)
-    
+    main()

@@ -2,9 +2,11 @@
 import torch
 import pandas as pd
 import numpy as np
+from rich.console import Console
 from pathlib import Path
 from torch.utils.data import TensorDataset, DataLoader
 
+console = Console()
 
 # local imports
 from assisted_nn.utils.config import data_folder, model_folder
@@ -51,6 +53,7 @@ def get_test_dl(test_dataset_path:Path=data_folder / "test_df.csv")->DataLoader|
             "error":None,
         }
     except Exception as e:
+        console.print(f"Error Occured: {e}")
         return {
             "success":False,
             "content":"Test dataloader creation has failed",
