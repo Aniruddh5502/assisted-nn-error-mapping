@@ -1,18 +1,18 @@
 ---
-Topic: Research on making higher correlation error/variance prediction system for better Absolute Error prediction.
-Description: In this research I am working with finding uncertainity prediciton methods that has better correlation with absolute error and can give a better estimate of the Actual Error in the prediction of a Surrogate model specially in SDOF Compliant Mechanicsms in Macro Scale dataset from FEA as a regression problem.
-Date: 11/11/2026
+Topic: Research on making a higher-correlation error/variance prediction system for better Absolute Error prediction.
+Description: Investigate uncertainty prediction methods that correlate strongly with absolute error and give a better estimate of actual error in a surrogate model for SDOF compliant mechanical system static structural and modal analysis FEA data, as a regression problem.
+Date: 12/03/2026
 Draft: true
 ---
 # Can I trust the UQ of Surrogate?
 
 ## 1. The Question
-As we have UQ for Surrogate mdoels in various cases, here I am concerned about the regression type problems with FEA simulations. Every UQ estimation we do is either from Epistemic Uncertainity quantification or Analyzing the training data to estimate the alhetoric uncertainity in the data. But the problem with them is they are propabilistic in nature, and are statistical measures. And a probability means nothing in real life, if we are not going to use it in context of the Law Of the Large Number. But a the question I want to ask if a error in any dimension of the prediction from the surrogate model if its Uncertain or NOT. And here I have a Hypothesis that the error quantity of the model is not random/probabilistic in nature, it is input space dependent. And the error quantity in each output dimension of a surrogate model is some function of the input space, given that we have a smooth enough response manifold. And that this manifold of response error for each output dimension can be learned as an objective.
+As we have UQ for surrogate models in various cases, here I am concerned about regression type problems with FEA simulations. Every UQ estimation we do is either from epistemic uncertainty quantification or analyzing the training data to estimate the aleatoric uncertainty in the data. But the problem with them is that they are probabilistic in nature and are statistical measures. A probability means nothing in real life unless we use it in the context of the law of the large numbers. But the question I want to ask is: if an error in any dimension of the prediction from the surrogate model is uncertain or not. Here I have a hypothesis that the error quantity of the model is not random/probabilistic in nature, it is input space dependent. The error quantity in each output dimension of a surrogate model is some function of the input space, given a smooth enough response manifold. And that this manifold of response error for each output dimension can be learned as an objective.
 
 ## Architecture Choice
-First we tested some fancy architectures to see if they hold up with the expectations. I tested Ensemble Surrogates, SNGP on multi output regression type problem where we use FEA data from a SDOF compliant mechanicsms Static Structural and Modal Analysis information. And from the results we have seen that there is minimal relation/correlation between the error prediction from member varaince in Ensemble and GP prediction from SNGP that doesn't strongly relate the error prediction with absolute error. Both of those test cases had $<0.5$ in both absolute Spearman and Pearson Correlation.
+First we tested some fancy architectures to see if they hold up with the expectations. We tested Ensemble Surrogates, SNGP, and Conformal Prediction on a multi-output regression problem using FEA data from an SDOF compliant mechanical systems static structural and modal analysis. From the results, we have seen that there is minimal relation/correlation between the error prediction from member variance in Ensemble and GP prediction from SNGP that does not strongly relate the error prediction with absolute error. Both of those test cases had <0.5 in both absolute Spearman and Pearson correlation. SNGP was deprecated and is no longer worked on; conformal prediction was also falsified by exchangeability demands on non-exchangeable parametric FEM manifolds.
 
-Now for the idea that error budget/magnitude of a surrogate models each output dimension is a function of the input space. And the error margin/magnitude changes predictably with the change of the input design point with respect to the design space including all the input dimensions across all ranges of these variables. Now to test that out we first make a vanilla neural network to predict FEA simulation outputs form the parametric inputs which are geometric parameters. Then we train it to predict the output or target set. We can see the difference and range of error the secondary model can predict with some level of precision to differentiate. And then we use the primary model to predict targets from the error_df.csv set of data. This created the training data for error mapper neural network. After training we run The primary model frezzed on the held out test set data and get predictions and compute error quantity for each output dimension. Then use run the Error Mapper model on the held out test set to predict errors per output dimention without shuffling. Then we compute Pearson and Spearman Correlation for finding the linear and rank correlation between the predicted and absolute error. 
+Now for the idea that the error magnitude of a surrogate model's each output dimension is a function of the input space. And the error margin/magnitude changes predictably with the change of the input design point with respect to the design space including all input dimensions across all ranges of these variables. To test that out, we first train a vanilla neural network to predict FEA simulation outputs from parametric inputs (geometric parameters). Then we train it to predict the target set like the primary model. We can see the difference and range of error the secondary model can predict with some precision. Then we use the primary model to predict targets from the error_df.csv set of data. This created the training data for the Error Mapper neural network. After training, we run the primary model frozen on the held-out test set data and get predictions and compute the error quantity for each output dimension. Then we run the Error Mapper model on the held-out test set to predict errors per output dimension without shuffling. Then we compute Pearson and Spearman correlation for finding the linear and rank correlation between the predicted and absolute error.
 
 ## Mappings
 ### Cloning
@@ -29,72 +29,77 @@ pip install -r requirements.txt
 ```
 
 ### Test Commands
-1. To Run the simulation pipelines
+1. Running the simulation pipelines
 
 ```bash
 python -m src.main
 ```
-This is to be used to run Ansys Simulations in the first steps to generate the dataset from whatever problem you are working upon. On which dataset we shall create seperate dataset divisions and dataloaders to train each models and generate eval results.
 
-2. Running the experiments
+This is used to run Ansys simulations in the first steps to generate the dataset from whatever problem you are working upon. On which dataset we shall create separate dataset divisions and dataloaders to train each model and generate eval results.
 
-- Running tests/assisted_nn experiment
+2. Running the experiments — assisted_nn (current)
+
 ```bash
 cd tests
-
+python -m assisted_nn.utils.data_loader
+python -m assisted_nn.core.train
+python -m assisted_nn.core.trainer_errormapper
+python -m assisted_nn.src.main
 ```
 
-### Files and Folders
-```text 
+## Files and Folders
+```text
 root
     ├─── config/             # Configuration settings
     ├─── data/               # All the datasets and Ansys Simulation files
     ├─── plots/              # plots from experiments
-    ├─── reports/            # reports-will be filled with progress
-    ├─── scaler/             # Dataset Scaling data
+    ├─── reports/            # reports — filled with progress
+    ├─── scaler/             # Dataset scaling data
     ├─── scripts/            # All scripts includes Ansys, simulations etc
-    ├─── src/                # Constains core coders, scripts to run the pipeline
+    ├─── src/                # Contains core coders, scripts to run the pipeline
     ├─── tests/              # Ansys, Sim, Loop, etc tests
     |       ├─── ensemble_test/
-    |       ├─── ae_arch/
     |       ├─── assisted_nn/
-    |       ├─── sn_ablation_study/
-    |       ├─── sngp_test/
-    |       └─── decisions.md
-    ├─── writings/           # writing the papers and its drafts, nots etc
+    |       ├─── conformal-prediction/
+    |       └─── gaussian_process/
+    ├─── writings/           # writing the papers and its drafts, notes etc
     ├─── .gitignore          # git settings
-    ├─── README.md           # This file.
-    └─── requirements.txt    # Requirements or dependencies to run the experiments in pyhton
-``` 
+    ├─── README.md           # This file
+    └─── requirements.txt    # Requirements or dependencies to run the experiments in python
+```
 
 ## Experiments & Results
-### Assisted Neural Network
-This is the succesfull experiment where I got majority of the outputs with better correlation. And here are the results that I got.
+All experiments are judged on three metrics per experiment:
+1. Correlation data (Pearson and Spearman)
+2. MAE and RMSE
+3. Calibration data
+
+### Assisted Neural Network (current)
+This is the successful experiment where we got majority of the outputs with better correlation.
 
 | Target Name | Spearman | Pearson |
 |-------------|----------|---------|
-|max_stress_von_mises_error | 0.5597 | 0.6045 | 
-|max_deformation_error | 0.6690 | 0.5642 | 
-|mode_1_freq_error | 0.5182 | 0.6270 | 
-|mode_2_freq_error | 0.5623 | 0.7410 | 
-|mode_3_freq_error | 0.3046 | 0.5623 | 
-|mode_4_freq_error | 0.5229 | 0.6144 | 
+|max_stress_von_mises_error | 0.5597 | 0.6045 |
+|max_deformation_error | 0.6690 | 0.5642 |
+|mode_1_freq_error | 0.5182 | 0.6270 |
+|mode_2_freq_error | 0.5623 | 0.7410 |
+|mode_3_freq_error | 0.3046 | 0.5623 |
+|mode_4_freq_error | 0.5229 | 0.6144 |
 
+### Ensemble Neural Network (done)
+These are the correlation results from the Ensemble Neural Network architecture that was experimented. From here we can see that the max bound of correlation in any case is max ~0.57, nowhere near the results of the Assisted Neural Network architecture.
+
+| Target Name | Spearman | Pearson |
+|-------------|----------|---------|
+|max_stress_von_mises|0.3674|0.3431|
+|max_deformation|0.0198|0.5780|
+|mode_1_freq|0.4359|0.5520|
+|mode_2_freq|0.4231|0.3729|
+|mode_3_freq|0.4280|0.4146|
+|mode_4_freq|0.4643|0.4458|
 
 ### SNGP Error Estimation
-
-### Ensemble Neural Network
-These are the correlation results from Ensemble Neural Network architecture that was experimented. From here we can see that the max bound of correlation in any case is max ~0.57 no where near to the results of the Assisted Neural Netowrk architecture.
-
-| Target Name | Spearman | Pearson |
-|-------------|----------|---------|
-|max_stress_von_mises|0.367409996935029|0.34307018|
-|max_deformation|0.0198063810387302|0.57801247|
-|mode_1_freq|0.4359094051006759|0.5520494|
-|mode_2_freq|0.4231468146744142|0.37289083|
-|mode_3_freq|0.4280307625622131|0.41460913|
-|mode_4_freq|0.4643123243893461|0.44583002|
-
+Deprecated and deleted. Not worked on.
 
 ## Discussion
-From the results noted above, we can see the correlation study of the predictions with actual absolute error. But as we test the other methods available in the industry, we clearly see that the assisted neural network architecture build on the hypothesis of input space depending error behaviour. As that becomes more predictable with respect to the input space, this beacomes easier for a neural network to learn that and give a proper correlation that actually tracks the actual absolute error magnitues.
+From the results noted above, we can see the correlation study of the predictions with actual absolute error. But as we test the other methods available in the industry, we clearly see that the assisted neural network architecture builds on the hypothesis of input space depending error behavior. As that becomes more predictable with respect to the input space, this becomes easier for a neural network to learn that and give a proper correlation that actually tracks the actual absolute error magnitudes.

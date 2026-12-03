@@ -9,7 +9,8 @@ These are the things you would want to report for each
 2. MAE/RMSE(Predicted Error - Actual Error) Normalized Value + Physical Unit Value
 3. Calibration slope & intercept (binned scatter)   (calibration)
 
-## Ensemble Variance [ongoing]
-## Conformal prediction
-## GP / Kriging surrogate
+## Ensemble Variance [done]
+## Assisted Neural Net[ongoing]
+## Conformal prediction[not done]
+## GP / Kriging surrogate[not done]
 

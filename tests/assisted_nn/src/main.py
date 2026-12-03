@@ -164,6 +164,19 @@ def main():
                 f.write(correlation_df.to_markdown())
         else:
             console.print(f"Correlation Analysis Failed")
+        
+        
+        # =====================================================================
+        # RMSE, MAE calculation
+        # =====================================================================
+        # Here we compute the difference between the predicted
+        # and actual error per row. (actual-predict)/(actual)*100 %
+        # and for RMSE its sqrt(np.mean((actual-predict)**2))
+        error_np    =   np.abs(actual_error_df.to_numpy() - predicted_error_df.to_numpy())
+        mae         =   error_np / actual_error_df.to_numpy() * 100
+        rmse        =   np.sqrt(np.mean((error_np)**2))
+        # IDK man this look correct
+        
         return {
             "success":True,
             "content":"Stub",
