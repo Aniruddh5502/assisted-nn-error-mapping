@@ -14,7 +14,7 @@ First we tested some fancy architectures to see if they hold up with the expecta
 
 Now for the idea that the error magnitude of a surrogate model's each output dimension is a function of the input space. And the error margin/magnitude changes predictably with the change of the input design point with respect to the design space including all input dimensions across all ranges of these variables. To test that out, we first train a vanilla neural network to predict FEA simulation outputs from parametric inputs (geometric parameters). Then we train it to predict the target set like the primary model. We can see the difference and range of error the secondary model can predict with some precision. Then we use the primary model to predict targets from the error_df.csv set of data. This created the training data for the Error Mapper neural network. After training, we run the primary model frozen on the held-out test set data and get predictions and compute the error quantity for each output dimension. Then we run the Error Mapper model on the held-out test set to predict errors per output dimension without shuffling. Then we compute Pearson and Spearman correlation for finding the linear and rank correlation between the predicted and absolute error.
 
-## Mappings
+
 ### Cloning
 
 ```bash
@@ -37,7 +37,7 @@ python -m src.main
 
 This is used to run Ansys simulations in the first steps to generate the dataset from whatever problem you are working upon. On which dataset we shall create separate dataset divisions and dataloaders to train each model and generate eval results.
 
-2. Running the experiments — assisted_nn (current)
+2. Running the experiments — assisted_nn (current, now done)
 
 ```bash
 cd tests
@@ -74,8 +74,8 @@ All experiments are judged on three metrics per experiment:
 2. MAE and RMSE
 3. Calibration data
 
-### Assisted Neural Network (current)
-This is the successful experiment where we got majority of the outputs with better correlation.
+### Assisted Neural Network (done)
+This experiment is complete. Results are recorded in reports/assisted_nn_report.md and tests/assisted_nn/results/analytics.md. The assisted neural network architecture builds on the hypothesis that input space dependent error behavior can be learned by a secondary vanilla neural network. The correlation study of the predictions with actual absolute error shows the following results.
 
 | Target Name | Spearman | Pearson |
 |-------------|----------|---------|
@@ -98,8 +98,15 @@ These are the correlation results from the Ensemble Neural Network architecture 
 |mode_3_freq|0.4280|0.4146|
 |mode_4_freq|0.4643|0.4458|
 
-### SNGP Error Estimation
-Deprecated and deleted. Not worked on.
+### Conformal Prediction
+Not done.
+
+### GP / Kriging Surrogate
+Not done.
 
 ## Discussion
 From the results noted above, we can see the correlation study of the predictions with actual absolute error. But as we test the other methods available in the industry, we clearly see that the assisted neural network architecture builds on the hypothesis of input space depending error behavior. As that becomes more predictable with respect to the input space, this becomes easier for a neural network to learn that and give a proper correlation that actually tracks the actual absolute error magnitudes.
+
+We are now moving forward with the next experiment. The assisted neural network experiment is complete and its results are noted. The next experiment should continue the investigation of whether error in a surrogate model is input space dependent and can be learned as an objective.
+
+TIME_STAMP: 2026-12-03 23:35:04
