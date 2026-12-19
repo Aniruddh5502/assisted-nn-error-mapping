@@ -71,8 +71,7 @@ class DataLoaderGP():
                 self.scaled_dataframe[col] = 0.0
     
         return self.scaled_dataframe, self.scale_dict
-    
-    
+
     def split_dataset(self) -> dict[str, DataFrame]:
         """
         This function will split the dataset and create
@@ -113,7 +112,6 @@ class DataLoaderGP():
             "test":  self.scaled_dataframe.iloc[test_idx].reset_index(drop=True),
         }
         return datasets
-
 
     def dataset_to_dataloader(self, 
                               datasets:dict[str, DataFrame],
