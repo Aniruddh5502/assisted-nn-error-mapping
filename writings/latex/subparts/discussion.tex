@@ -1,0 +1,38 @@
+% ===== DISCUSSION =====
+% Skeleton. Anchors:
+% - The hypothesis is confirmed (error field IS learnable: Assisted NN
+%   beats ensemble variance), but the MLP is the wrong learner for it:
+%   the field is smooth, so a GP wins (Spearman 0.89-0.96).
+% - Practical trade-off recorded in tests/decisions.md: GP = accuracy
+%   winner; Assisted NN = simplicity choice (no MLL tuning, no O(N^3)
+%   inference, trivially batched) vs ensemble (10 models).
+% - Why ensemble variance fails here: agreement != correctness; members
+%   converge to correlated errors on the same training set.
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why Learning the Error Field Works}
+\label{subsec:why_learnable}
+% TODO: error field smoothness; deterministic FEA data (low aleatoric
+%   noise), so |P - A| is a smooth deterministic function of x.
+
+\subsection{Why the GP Outperforms the Error Mapper MLP}
+\label{subsec:why_gp_wins}
+% TODO: inductive bias match (RBF + ARD fits smooth fields), exact MLL
+%   vs squared loss, calibrated noise term; NN underfits/needs more
+%   capacity or data.
+
+\subsection{Practical Trade-Offs}
+\label{subsec:tradeoffs}
+% TODO: accuracy (GP) vs simplicity/scale (Assisted NN) vs no-extra-cost
+%   (ensemble). Include O(N^3) GP inference cost note.
+
+\subsection{Threats to Validity}
+\label{subsec:threats}
+% TODO: single geometry family (SDOF flexure), normalized-space metrics,
+%   ensemble split difference, single seeds per method, no conformal
+%   baseline (listed as future work in tests/decisions.md).
+\section{Limitations}
+\label{sec:limitations}
+% TODO: scope of claims - one mechanism, one FEA pipeline, 190-row test
+% set; generalization beyond needs further study.

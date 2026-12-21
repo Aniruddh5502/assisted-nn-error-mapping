@@ -1,0 +1,35 @@
+% ===== EXPERIMENTAL SETUP =====
+% Skeleton. Anchors (verified from data files):
+% - Dataset: 1897 usable rows, parametric SDOF flexure FEA
+%   (static structural + modal), 4 features -> 6 targets.
+%   Features: beam_width 0.2-2.0 mm, beam_length 10-40 mm,
+%   fillet_radius 0.1-2 mm, beam_height 5-20 mm.
+% - Assisted NN / GP shared protocol: primary train 948, error-mapper
+%   train 569, error-mapper val 190, shared held-out test 190.
+% - GP uses assisted_nn split CSVs and primary.pt weights (byte-identical
+%   copy), so both see identical data; no re-splitting.
+% - Ensemble: own split of 1327/284/286 (seed 42) - note the difference
+%   honestly; correlation comparisons use each method's own test set.
+% - Seeds: assisted/GP seed 41; ensemble seed 42. All CPU.
+\section{Experimental Setup}
+\label{sec:experimental_setup}
+
+\subsection{Dataset and FEA Protocol}
+\label{subsec:dataset}
+% TODO: geometry, mesh, boundary conditions, sampling of design points,
+%   status filtering (usable rows), units, scaling.
+
+\subsection{Data Splits and Fairness Protocol}
+\label{subsec:splits_fairness}
+% TODO: split table; why GP reuses assisted_nn CSVs and weights
+%   (identical error supervision and test set); ensemble split caveat.
+
+\subsection{Training Protocols}
+\label{subsec:training_protocols}
+% TODO: per-method budgets. Note the GP underfitting lesson: MLP step
+%   budgets do NOT transfer to GP MLL fitting (500 full-batch epochs,
+%   lr 0.1 needed for convergence).
+\subsection{Reproducibility}
+\label{subsec:reproducibility}
+% TODO: seeds, package versions (gpytorch 1.15.2, torch), hardware,
+%   artifact paths in the repository.

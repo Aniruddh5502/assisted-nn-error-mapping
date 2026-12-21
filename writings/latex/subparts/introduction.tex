@@ -1,0 +1,49 @@
+% ===== INTRODUCTION =====
+% Skeleton. Contributions (verified numbers only):
+% - The error field of an MLP surrogate is learnable from input vectors:
+%   Assisted NN beats ensemble-variance uncertainty on all 6 targets.
+% - The error field is smooth: a GP fit of the same field dominates
+%   (Spearman 0.89-0.96 vs 0.30-0.67), suggesting the MLP underfits a
+%   smooth function rather than the function being hard.
+% - Fair head-to-head protocol: identical primary network, identical error
+%   training data, identical held-out test set for all three methods.
+\section{Introduction}
+\label{sec:introduction}
+
+% Citation
+% Something Something\cite{10.1007/978-3-031-08757-8_35}
+
+% \subsection{Motivation}
+% \label{subsec:motivation}
+% TODO: FEA surrogates; why per-point error estimates matter for design
+% (safety margins, optimizer trust). Sources: reports/, lit/gap_analysis.md.
+
+% \subsection{Problem Statement}
+% \label{subsec:problem_statement}
+% TODO: uncertainty estimates from ensembles are weakly correlated with
+% actual error (Spearman 0.20-0.51 on this dataset). Formal question:
+% is E(x) = |f(x) - y(x)| a learnable function of the input vector?
+
+% \subsection{Hypothesis and Contributions}
+% \label{subsec:contributions}
+% TODO: hypothesis statement + bullet list of contributions
+% (method, dataset, benchmark protocol, head-to-head findings).
+
+Neural Network Surrogate Models are replacing actual simulations in fast inference
+required places where a traditional simulation would be unusably slow. Using Neural
+Surrogates as a repacement of FEA analysis or prediction the main problem that we
+face is that its not normally guided by physics apart from PINNS. And in this regard
+there comes a apprach to learn from the data about the uncertainty of the systems response
+manifold. To cover different types of errors that generate from the data and contribute
+to the models behavioural misalignment there are some methods available.
+
+Covering the basic quandrant of cases what can occur the main pain points are
+false positive and false negative flagging of uncertainity. Some have used trained
+weights converged state and their prediction difference in Ensemble Deep Neural Networks
+as a proxy to assume how much uncertain the ensemble model might be as the members
+of its ensemble cannot agree on a single prediction or can \cite{goel2007ensemble}.
+
+To learn from the distribution of the data Drohmann et al\cite{Drohmann_2015}
+have used gaussian process to model the uncertainity. Which predicts the
+uncertainity measurement in forward pass of the base model learned over
+training data.

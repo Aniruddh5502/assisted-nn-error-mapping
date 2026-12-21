@@ -37,7 +37,7 @@ src/test.py
 scripts/ansys_apis.md
 
 # Notes: 
-# 'writings/' is kept in git as it contains project documentation/research.
+# LaTex auxilalry files
 *.aux
 *.bbl
 *.fdb_latexmk

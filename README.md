@@ -50,22 +50,22 @@ python -m assisted_nn.src.main
 ## Files and Folders
 ```text
 root
-    ├─── config/             # Configuration settings
-    ├─── data/               # All the datasets and Ansys Simulation files
-    ├─── plots/              # plots from experiments
-    ├─── reports/            # reports — filled with progress
-    ├─── scaler/             # Dataset scaling data
-    ├─── scripts/            # All scripts includes Ansys, simulations etc
-    ├─── src/                # Contains core coders, scripts to run the pipeline
-    ├─── tests/              # Ansys, Sim, Loop, etc tests
-    |       ├─── ensemble_test/
-    |       ├─── assisted_nn/
-    |       ├─── conformal-prediction/
-    |       └─── gaussian_process/
-    ├─── writings/           # writing the papers and its drafts, notes etc
-    ├─── .gitignore          # git settings
-    ├─── README.md           # This file
-    └─── requirements.txt    # Requirements or dependencies to run the experiments in python
+    ├── config/             # Configuration settings
+    ├── data/               # All the datasets and Ansys Simulation files
+    ├── plots/              # plots from experiments
+    ├── reports/            # reports — filled with progress
+    ├── scaler/             # Dataset scaling data
+    ├── scripts/            # All scripts includes Ansys, simulations etc
+    ├── src/                # Contains core coders, scripts to run the pipeline
+    ├── tests/              # Ansys, Sim, Loop, etc tests
+    |       ├── ensemble_test/
+    |       ├── assisted_nn/
+    |       ├── conformal-prediction/
+    |       └── gaussian_process/
+    ├── writings/           # writing the papers and its drafts, notes etc
+    ├── .gitignore          # git settings
+    ├── README.md           # This file
+    └── requirements.txt    # Requirements or dependencies to run the experiments in python
 ```
 
 ## Experiments & Results

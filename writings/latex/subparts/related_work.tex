@@ -1,0 +1,24 @@
+% ===== RELATED WORK =====
+% Skeleton. Candidate threads (from lit/):
+% - Deep ensembles as uncertainty proxies (member variance as sigma).
+% - Learned error predictors: Leifsson et al. 2022 (ICC S), NN error
+%   approximations guiding adaptive sampling (iterative; ours is a
+%   one-shot head-to-head study on a real FEA dataset). Cite:
+%   10.1007/978-3-031-08757-8_35 (already in references.bib).
+% - GP surrogates for FEA (kriging) and GP error/bias modeling.
+% - SNGP and distance-aware inference (deprecated for us: distance
+%   features are not factual error bounds; mention briefly as a
+%   negative result or omit).
+\section{Related Work}
+
+\subsection{Uncertainty Estimation in Neural Surrogates}
+% TODO: ensembles, MC dropout, variational/Bayesian NNs, SNGP.
+
+\subsection{Error Prediction and Adaptive Surrogate Modeling}
+% TODO: Leifsson et al. iterative error-network cycle; difference: we
+% benchmark error learners directly, on a fixed dataset, against
+% ensemble variance and a GP.
+
+\subsection{Gaussian Process Surrogates in Structural Design}
+% TODO: kriging heritage, GP posterior std as UQ, our use of GP as an
+% error-field learner on top of a frozen MLP (hybrid NN/GP).

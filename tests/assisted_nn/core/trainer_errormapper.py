@@ -23,7 +23,7 @@ class ErrorMapperTrainer:
     """
     def __init__(self,
                  learning_rate:float=1e-3,
-                 epochs:int=40,
+                 epochs:int=200,
                  device:str="cpu",
                  seed:int=41,
                  save_path:Path|None=None):
@@ -99,8 +99,8 @@ class ErrorMapperTrainer:
             ax.set_title("Error Mapper Models Training and Validation Loss")
             ax.set_xlabel("Epochs")
             ax.set_ylabel("Loss(MSE)")
-            ax.plot(range(self.epochs), self.train_loss, color='#56B4E9', label="Training Loss", marker='o', markersize=15, markerfacecolor='#56B4E9', markeredgecolor='black')
-            ax.plot(range(self.epochs), self.val_loss, color='#009E73', label="Validation Loss", marker='o', markersize=15, markerfacecolor='#009E73', markeredgecolor='black')
+            ax.plot(range(self.epochs), self.train_loss, color="#56B3E963", label="Training Loss", marker='o', markersize=5, markerfacecolor='#56B4E9')
+            ax.plot(range(self.epochs), self.val_loss, color="#009E7466", label="Validation Loss", marker='o', markersize=5, markerfacecolor='#009E73')
             ax.legend(loc='upper right', frameon=True)
             ax.grid(alpha=0.8)
             
@@ -131,10 +131,10 @@ class ErrorMapperTrainer:
                 self.save_model()
             
             # printing
-            if epoch==1 or epoch%10==0 or epoch==self.epochs:
-                self.console.print(f"[{accent}]Epoch: {epoch:4d}[/] | Train Loss {train_loss:.4f} | Validation Loss {val_loss:.4f}")
+            if epoch==1 or epoch%50==0 or epoch==self.epochs:
+                self.console.print(f"[{accent}]Epoch: {epoch:4d}[/] | Train Loss {train_loss:.8f} | Validation Loss {val_loss:.8f}")
         self.console.print("\n\n")
-        self.console.print(f"[{another}][PRIMARY TRAINER][/] Best Val Loss        : {self.best_val_loss:.4f}")
+        self.console.print(f"[{another}][PRIMARY TRAINER][/] Best Val Loss        : {self.best_val_loss:.8f}")
         self.console.print(f"[{another}][PRIMARY TRAINER][/] Best Model saved to  : {self.save_path}")
         self.console.print("\n\n")
         
@@ -224,7 +224,7 @@ if __name__=="__main__":
     train_loader = loaders["train"]
     val_loader   = loaders["val"]
     
-    trainer = ErrorMapperTrainer(learning_rate=0.001, epochs=20)
+    trainer = ErrorMapperTrainer(learning_rate=0.001, epochs=3000)
     trainer.train(train_loader=train_loader, val_loader=val_loader, plot=True)
     trainer.evaluate(loader=val_loader, target_names=["max_stress_von_mises", "max_deformation", "mode_1_freq", "mode_2_freq", "mode_3_freq", "mode_4_freq"])
     

@@ -1,0 +1,43 @@
+% ===== RESULTS =====
+% Skeleton. All numbers below verified against reports/ (shared 190-row
+% test set for GP vs Assisted NN; ensemble on its own 286-row test set).
+% Spearman (predicted vs actual error):
+%   target              GP     AssistedNN  Ensemble
+%   max_stress_von_mises 0.937  0.560      0.427
+%   max_deformation      0.951  0.669      0.514
+%   mode_1_freq          0.962  0.518      0.355
+%   mode_2_freq          0.958  0.562      0.270
+%   mode_3_freq          0.893  0.305      0.449
+%   mode_4_freq          0.928  0.523      0.200
+% Error MAE (predicted vs actual error, normalized):
+%   GP 0.0058-0.0083; AssistedNN 0.0204-0.0325; Ensemble reports its
+%   own table (mean-prediction MAE, different meaning - clarify in text).
+\section{Results}
+\label{sec:results}
+
+\subsection{Head-to-Head Correlation}
+\label{subsec:results_correlation}
+% TODO: Spearman/Pearson table across all 6 targets, all 3 methods
+%   (tables/correlation.tex). GP Pearson 0.97-0.99.
+
+\subsection{Error-Magnitude Accuracy}
+\label{subsec:results_mae_rmse}
+% TODO: MAE/RMSE of predicted error; GP 3-4x lower MAE than Error Mapper.
+
+\subsection{Calibration}
+\label{subsec:results_calibration}
+% TODO: 10-bin calibration slopes. Key caveat (verified): GP slopes
+%   0.005-0.09 are a consequence of accuracy - bins' actual RMSE is
+%   nearly flat because the GP tracks the error almost perfectly, so
+%   read calibration jointly with MAE/correlation, not in isolation.
+%   AssistedNN slopes 0.42-1.12; Ensemble slopes 0.79-2.93.
+
+\subsection{Training Dynamics}
+\label{subsec:results_training}
+% TODO: GP nMLL convergence (undertrained at 100 epochs, converged ~500);
+%   reference figures GP-Training-Curves.svg, Primary-Training-Loss.svg.
+
+\subsection{Cross-Validation of the Error Field Smoothness}
+\label{subsec:results_cv}
+% TODO: 5-fold CV Spearman 0.898-0.944; supports smoothness claim and
+%   rules out leakage (test rows disjoint from GP training data).

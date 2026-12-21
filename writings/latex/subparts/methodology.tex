@@ -1,0 +1,53 @@
+% ===== METHODOLOGY =====
+% Skeleton. Anchors (verified from tests/ code):
+% - Primary: MLP 4 -> 32 -> 32 -> 6, ReLU hidden, linear output.
+% - Targets: max_stress_von_mises, max_deformation, mode_1..4_freq.
+% - Error field: E(x) = |P(x) - A(x)|, per target, in normalized target space.
+% - Assisted NN: second MLP (same 32-32 shape) learns E(x) from x alone.
+% - Ensemble: 10 members, 4->32->32->6 each, variance across members as
+%   predicted uncertainty.
+% - GP error surrogate: frozen primary MLP for forward pass; batched exact
+%   GP (RBF kernel, ARD over 4 features, linear mean), one head per target
+%   error, full-batch Adam lr 0.1 on the marginal log-likelihood, 500
+%   epochs, trained on the SAME error data as the Error Mapper.
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Problem Setup and Notation}
+\label{subsec:notation}
+% TODO: dataset D = {(x_i, y_i)}, surrogate f_theta, error field
+% E(x) = |f_theta(x) - y(x)|, goal: learn g(x) ~ E(x).
+
+\subsection{Primary Surrogate}
+\label{subsec:primary_surrogate}
+% TODO: architecture, training, normalization (min-max features,
+% normalized targets; errors in normalized target space, range ~0-0.54).
+
+\subsection{Hypothesis: The Error Field as a Learnable Function}
+\label{subsec:error_field_hypothesis}
+% TODO: statement and justification; the error mapper learns the error
+% as a direct regression target rather than inferring it from ensemble
+% agreement or posterior variance.
+
+\subsection{Assisted Neural Network (Error Mapper)}
+\label{subsec:assisted_nn}
+% TODO: two-stage training, error dataset construction (error_df 569
+% training + 190 validation rows), loss, model selection.
+
+\subsection{Baseline: Deep Ensemble Variance}
+\label{subsec:ensemble_baseline}
+% TODO: 10 members, member variance as uncertainty; note it is
+% unsupervised (never sees the actual error).
+
+\subsection{Gaussian Process Error Surrogate}
+\label{subsec:gp_surrogate}
+% TODO: hybrid design (frozen NN forward pass + GP on the error field),
+% kernel, MLL training, why identical data/selection rules keep the
+% comparison fair.
+
+\subsection{Evaluation Metrics}
+\label{subsec:metrics}
+% TODO: the three judging metrics:
+% 1) Spearman + Pearson correlation of predicted vs actual error;
+% 2) MAE/RMSE of predicted error vs actual error;
+% 3) calibration: 10-bin binned scatter, slope/intercept/R^2.
