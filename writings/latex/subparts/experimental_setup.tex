@@ -23,12 +23,14 @@ Design points are sampled across the feature bounds, rows are filtered for usabl
 
 The Assisted NN and GP share an identical protocol: primary training on 948 rows, error-mapper training on 569 rows, error-mapper validation on 190 rows, and a shared held-out test set of 190 rows. The GP reuses the Assisted NN's error-mapper split CSVs and the byte-identical `primary.pt` weights, so both methods see identical error supervision and the same test points. This makes the GP vs Assisted NN comparison a clean head-to-head in which the error-estimation method is the only variable.
 
-The deep ensemble uses its own split (1327/284/286, seed 42) and trains five primary models from scratch on the same training data but with different base weights. Ensemble results therefore reflect both the error method and different base predictions; correlation comparisons use each method's own test set. This caveat is reported honestly rather than hidden.
+Five-fold cross-validation is run on the error-mapper training set (569 rows) with folds constructed by random stratified splitting over the 4-D feature space. The frozen `primary.pt` is shared across all folds (no refit), and test rows are verified disjoint from training folds. CV Spearman ranges 0.898--0.944 across targets, supporting the smoothness claim and ruling out leakage.
+
+The deep ensemble uses its own split (1327/284/286, seed 42) and trains ten primary models from scratch on the same training data but with different base weights. Ensemble results therefore reflect both the error method and different base predictions; correlation comparisons use each method's own test set. This caveat is reported honestly rather than hidden.
 
 \subsection{Training Protocols}
 \label{subsec:training_protocols}
 
-Assisted NN and GP use seed 41; the ensemble uses seed 42. All training runs on CPU. A key lesson from the GP experiments is that MLP step budgets do not transfer to GP marginal log-likelihood fitting: the GP required 500 full-batch Adam epochs at learning rate 0.1 to converge (it was underfit at 100 epochs).
+Assisted NN and GP use seed 41; the ensemble uses seed 42. All training runs on CPU. A key lesson from the GP experiments is that MLP step budgets do not transfer to GP marginal log-likelihood fitting: the GP required 200 full-batch Adam epochs at learning rate 0.1 to converge.
 
 \subsection{Reproducibility}
 \label{subsec:reproducibility}

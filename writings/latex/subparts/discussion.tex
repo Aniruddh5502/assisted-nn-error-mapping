@@ -20,10 +20,10 @@ The choice among methods depends on deployment constraints:
 \begin{itemize}
 \item \textbf{GP:} best accuracy for ranking high-error vs low-error points. Drawback: $O(N^3)$ inference cost and MLL hyperparameter tuning. Suitable when inference volume is moderate and accuracy is paramount.
 \item \textbf{Assisted NN:} strong ranking (Spearman 0.800--0.977) with simple, batched deployment. No MLL tuning, no $O(N^3)$ inference, trivially batched on GPU/CPU. One primary plus one error mapper. The simplicity baseline.
-\item \textbf{Ensemble:} no extra training cost beyond the primary models themselves (variance is free at inference), but weakest ranking (Spearman 0.200--0.514). Suitable only for rough average magnitude estimation, not per-point triage.
+\item \textbf{Ensemble:} no extra training cost beyond the primary models themselves (variance is free at inference), but weakest ranking (Spearman 0.200--0.514). Suitable only for rough average magnitude estimation, not per-point triage. The ensemble uses 10 members.
 \end{itemize}
 
-GP and Assisted NN reuse byte-identical `primary.pt`, so their comparison is a clean head-to-head. The ensemble trains five primaries from scratch, so its results reflect both the error method and different base weights.
+GP and Assisted NN reuse byte-identical `primary.pt`, so their comparison is a clean head-to-head. The ensemble trains ten primaries from scratch, so its results reflect both the error method and different base weights.
 
 \subsection{Threats to Validity}
 \label{subsec:threats}

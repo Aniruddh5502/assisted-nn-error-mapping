@@ -18,7 +18,7 @@ The six targets are \texttt{max\_stress\_von\_mises}, \texttt{max\_deformation},
 \subsection{Primary Surrogate}
 \label{subsec:primary_surrogate}
 
-The primary surrogate is an MLP with architecture 4--32--32--6: four inputs, two hidden layers of 32 ReLU units, and a linear output layer of six units. Features are min-max scaled to $[0,1]$ and targets are normalized. The error field is computed in normalized target space, where errors range approximately 0--0.54. Error prediction is therefore a regression task in normalized units, not raw physical units.
+The primary surrogate is an MLP with architecture 4--32--32--6: four inputs, two hidden layers of 32 ReLU units, and a linear output layer of six units. Both features and targets are min-max scaled to $[0,1]$ using per-column min and max computed on the training split only. The error field is computed in normalized target space, where errors range approximately 0--0.54. Error prediction is therefore a regression task in normalized units, not raw physical units.
 
 \subsection{Hypothesis: The Error Field as a Learnable Function}
 \label{subsec:error_field_hypothesis}
@@ -28,17 +28,17 @@ We hypothesize that $E(\mathbf{x})$ is a smooth, deterministic function of $\mat
 \subsection{Assisted Neural Network (Error Mapper)}
 \label{subsec:assisted_nn}
 
-The Assisted NN is a second MLP with the same 32--32 hidden shape as the primary. It is trained in two stages: first the primary surrogate is trained on $\{(\mathbf{x}_i, \mathbf{y}_i)\}$, then the error mapper is trained on $\{(\mathbf{x}_i, E_i)\}$ where $E_i = |f_\theta(\mathbf{x}_i) - \mathbf{y}_i|$. The error mapper sees only $\mathbf{x}$, never the primary prediction, and learns to predict the error magnitude directly. Training uses 569 rows with 190 held-out validation rows, using mean-squared-error loss.
+The Assisted NN is a second MLP with the same 32--32 hidden shape as the primary. It is trained in two stages: first the primary surrogate is trained on $\{(\mathbf{x}_i, \mathbf{y}_i)\}$ for 40 epochs (Adam, lr=1e-4), then the error mapper is trained on $\{(\mathbf{x}_i, E_i)\}$ where $E_i = |f_\theta(\mathbf{x}_i) - \mathbf{y}_i|$ for 3000 epochs (Adam, lr=1e-3). The error mapper sees only $\mathbf{x}$, never the primary prediction, and learns to predict the error magnitude directly. Training uses 569 rows with 190 held-out validation rows, using mean-squared-error loss.
 
 \subsection{Baseline: Deep Ensemble Variance}
 \label{subsec:ensemble_baseline}
 
-The deep ensemble baseline consists of 10 independently trained MLPs, each with architecture 4--32--32--6. Predicted uncertainty is the variance across member predictions. This method is unsupervised with respect to the error: it never sees the actual error $|P - A|$ during training. It trains on its own data split (1327/284/286, seed 42), which differs from the Assisted NN and GP splits --- a caveat noted in Section \ref{subsec:splits_fairness}.
+The deep ensemble baseline consists of 10 independently trained MLPs, each with architecture 4--32--32--6. Predicted uncertainty is the variance across member predictions. This method is unsupervised with respect to the error: it never sees the actual error $|P - A|$ during training. It trains on its own data split (1327/284/286, seed 42), which differs from the Assisted NN and GP splits --- a caveat noted in Section \ref{subsec:splits_fairness}. Early stopping with patience 50 is applied on validation loss; training uses a maximum of 100 epochs (Adam, lr=1e-3).
 
 \subsection{Gaussian Process Error Surrogate}
 \label{subsec:gp_surrogate}
 
-The GP error surrogate uses a hybrid design. The primary MLP forward pass is frozen, and a batched exact Gaussian process learns the error field $E(\mathbf{x})$ on top of it. The GP uses an RBF kernel with automatic relevance determination (ARD) over the 4 features and a linear mean function. One GP head is trained per target error. Training uses full-batch Adam on the negative marginal log-likelihood with learning rate 0.1 for 500 epochs. The GP reuses the Assisted NN's error-mapper training CSVs and primary.pt weights (byte-identical copy), so both methods see identical error supervision and the same held-out test set.
+The GP error surrogate uses a hybrid design. The primary MLP forward pass is frozen, and a batched exact Gaussian process learns the error field $E(\mathbf{x})$ on top of it. The GP uses an RBF kernel with automatic relevance determination (ARD) over the 4 features and a linear mean function. One GP head is trained per target error. Training uses full-batch Adam on the negative marginal log-likelihood with learning rate 0.1 for 200 epochs. The GP reuses the Assisted NN's error-mapper training CSVs and primary.pt weights (byte-identical copy), so both methods see identical error supervision and the same held-out test set.
 
 \subsection{Evaluation Metrics}
 \label{subsec:metrics}

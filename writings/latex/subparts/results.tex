@@ -29,21 +29,21 @@ The GP leads on 5 of 6 targets in Spearman (all except max\_deformation, where A
 \subsection{Error-Magnitude Accuracy}
 \label{subsec:results_mae_rmse}
 
-MAE and RMSE of predicted error vs actual error, in normalized target space:
+MAE and RMSE of predicted error vs actual error:
 
 \begin{center}
     \begin{tabular}{lcc}
         \toprule
-        Method      & MAE range        & RMSE range       \\
+        Method      & Space / Units      & MAE range        & RMSE range       \\
         \midrule
-        GP          & 0.0058 -- 0.0083 & 0.0074 -- 0.0135 \\
-        Assisted NN & 0.0071 -- 0.0101 & 0.0105 -- 0.0167 \\
-        Ensemble    & 0.0035 -- 0.0054 & 0.0057 -- 0.0200 \\
+        GP          & Normalized target space & 0.0058 -- 0.0083 & 0.0074 -- 0.0135 \\
+        Assisted NN & Normalized target space & 0.0071 -- 0.0101 & 0.0105 -- 0.0167 \\
+        Ensemble    & Raw output space   & 0.0035 -- 0.0054 & 0.0057 -- 0.0200 \\
         \bottomrule
     \end{tabular}
 \end{center}
 
-\textbf{Cross-model caveat:} MAE/RMSE are within-model diagnostics only and are not comparable across models. The GP and Assisted NN predict error in normalized target space (range ~0--0.54), while ensemble variance is reported in raw output space; the scales and units differ. Ensemble MAE/RMSE should not be read as evidence that the ensemble is more accurate than the GP or Assisted NN.
+\textbf{Cross-model caveat:} MAE/RMSE are within-model diagnostics only and are not comparable across models. The GP and Assisted NN predict error in normalized target space (range ~0--0.54), while ensemble variance is reported in raw output space; the scales and units differ. Ensemble MAE/RMSE should not be read as evidence that the ensemble is more accurate than the GP or Assisted NN. The ``Space / Units'' column is included to prevent incorrect cross-model reading.
 
 \subsection{Calibration}
 \label{subsec:results_calibration}
@@ -62,14 +62,16 @@ MAE and RMSE of predicted error vs actual error, in normalized target space:
     \end{tabular}
 \end{center}
 
-The GP and Assisted NN have flat slopes (near zero), which is a consequence of their accuracy: because the predicted error tracks the actual error almost point-by-point, the binned actual RMSE is nearly constant across predicted-error bins, so the slope of actual vs predicted is small. Ensemble slopes are near 1 (0.790--2.929) with high \(R^2\) (0.767--0.943), indicating good average magnitude tracking. However, because ensemble correlation is weak (Spearman 0.200--0.514), near-1 slope reflects average behavior rather than per-point error identification.
+The GP and Assisted NN have flat slopes (near zero). A flat slope means the actual error RMSE changes little across predicted-error bins; this is an observation, not evidence of accuracy. GP calibration \(R^2\) ranges 0.019--0.766 (mode\_2\_freq: \(R^2=0.019\)), meaning the linear fit explains almost no variance for some targets --- flat slope alone does not establish that the model is well calibrated. Ensemble slopes are near 1 (0.790--2.929) with high \(R^2\) (0.767--0.943), indicating good average magnitude tracking across bins. However, because ensemble correlation is weak (Spearman 0.200--0.514), near-1 slope reflects average behavior rather than per-point error identification.
 
-Calibration must be read jointly with correlation and MAE, not in isolation. A flat slope on an accurate model is not miscalibration; it is a signature of small, near-constant residuals.
+Calibration must be read jointly with correlation and MAE, not in isolation. A flat slope on an accurate model could reflect either small residuals or uninformative near-constant predictions; reliability diagrams or expected calibration error would be needed to distinguish these. No such additional diagnostics are reported here.
+
+Calibration should not be used as a standalone ranking criterion.
 
 \subsection{Training Dynamics}
 \label{subsec:results_training}
 
-GP negative marginal log-likelihood was underfit at 100 epochs and converged around 500 full-batch Adam epochs at learning rate 0.1. MLP training step budgets do not transfer to GP MLL fitting. The primary surrogate training loss curves are stable across all methods.
+GP negative marginal log-likelihood converged around 200 full-batch Adam epochs at learning rate 0.1. MLP training step budgets do not transfer to GP MLL fitting. The primary surrogate training loss curves are stable across all methods.
 
 \subsection{Cross-Validation of the Error Field Smoothness}
 \label{subsec:results_cv}
