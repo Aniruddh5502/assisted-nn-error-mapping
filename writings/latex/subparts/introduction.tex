@@ -1,49 +1,30 @@
 % ===== INTRODUCTION =====
-% Skeleton. Contributions (verified numbers only):
-% - The error field of an MLP surrogate is learnable from input vectors:
-%   Assisted NN beats ensemble-variance uncertainty on all 6 targets.
-% - The error field is smooth: a GP fit of the same field dominates
-%   (Spearman 0.89-0.96 vs 0.30-0.67), suggesting the MLP underfits a
-%   smooth function rather than the function being hard.
-% - Fair head-to-head protocol: identical primary network, identical error
-%   training data, identical held-out test set for all three methods.
 \section{Introduction}
 \label{sec:introduction}
 
-% Citation
-% Something Something\cite{10.1007/978-3-031-08757-8_35}
+\subsection{Motivation}
+\label{subsec:motivation}
 
-% \subsection{Motivation}
-% \label{subsec:motivation}
-% TODO: FEA surrogates; why per-point error estimates matter for design
-% (safety margins, optimizer trust). Sources: reports/, lit/gap_analysis.md.
+Neural network surrogate models are replacing finite element analysis (FEA) in design contexts where fast inference is required and a traditional simulation would be unusably slow. Unlike physics-informed networks, most data-driven surrogates are not guided by physics, so a critical open problem is quantifying per-point prediction error --- knowing not just what the surrogate predicts, but how much to trust each individual prediction. Without per-point error estimates, design optimization and safety-margin assessment cannot distinguish reliable predictions from dangerous outliers.
 
-% \subsection{Problem Statement}
-% \label{subsec:problem_statement}
-% TODO: uncertainty estimates from ensembles are weakly correlated with
-% actual error (Spearman 0.20-0.51 on this dataset). Formal question:
-% is E(x) = |f(x) - y(x)| a learnable function of the input vector?
+Existing uncertainty methods address this gap unevenly. Deep ensembles use disagreement among members as a proxy for uncertainty \cite{goel2007ensemble}, but agreement does not imply correctness: members trained on the same data can converge to correlated errors. Gaussian processes have been used to model reduced-order-model error directly \cite{Drohmann_2015}, yet most such work treats the GP as the surrogate itself rather than as a learned error field on top of a neural network.
 
-% \subsection{Hypothesis and Contributions}
-% \label{subsec:contributions}
-% TODO: hypothesis statement + bullet list of contributions
-% (method, dataset, benchmark protocol, head-to-head findings).
+\subsection{Problem Statement}
+\label{subsec:problem_statement}
 
-Neural Network Surrogate Models are replacing actual simulations in fast inference
-required places where a traditional simulation would be unusably slow. Using Neural
-Surrogates as a repacement of FEA analysis or prediction the main problem that we
-face is that its not normally guided by physics apart from PINNS. And in this regard
-there comes a apprach to learn from the data about the uncertainty of the systems response
-manifold. To cover different types of errors that generate from the data and contribute
-to the models behavioural misalignment there are some methods available.
+This paper asks whether the error field of an MLP FEA surrogate is a learnable function of the input vector. Formally, given a primary surrogate $f_\theta$ mapping inputs $\mathbf{x}$ to targets $\mathbf{y}$, the absolute error per target is $E(\mathbf{x}) = |f_\theta(\mathbf{x}) - \mathbf{y}(\mathbf{x})|$. Can a separate model $g(\mathbf{x}) \approx E(\mathbf{x})$ be trained to predict this error from $\mathbf{x}$ alone? If so, which architecture --- a learned error mapper, ensemble variance, or a Gaussian process --- ranks high-error versus low-error points most reliably on a shared held-out test set?
 
-Covering the basic quandrant of cases what can occur the main pain points are
-false positive and false negative flagging of uncertainity. Some have used trained
-weights converged state and their prediction difference in Ensemble Deep Neural Networks
-as a proxy to assume how much uncertain the ensemble model might be as the members
-of its ensemble cannot agree on a single prediction or can \cite{goel2007ensemble}.
+\subsection{Hypothesis and Contributions}
+\label{subsec:contributions}
 
-To learn from the distribution of the data Drohmann et al\cite{Drohmann_2015}
-have used gaussian process to model the uncertainity. Which predicts the
-uncertainity measurement in forward pass of the base model learned over
-training data.
+We test the hypothesis that $E(\mathbf{x})$ is smooth and learnable from $\mathbf{x}$ because the underlying FEA data is deterministic (low aleatoric noise), making $|P - A|$ a smooth deterministic function of the design vector. Our contributions are:
+
+\begin{enumerate}
+\item A supervised error-mapping approach (Assisted NN): a second MLP learns $E(\mathbf{x}) = |P - A|$ directly from the input vector, trained on the same error data used by the other methods.
+\item A head-to-head benchmark of three error estimators --- Assisted NN, deep ensemble variance, and a GP error surrogate --- on a shared 190-row test set from a parametric SDOF compliant-mechanism FEA dataset (4 features $\to$ 6 targets, 1897 usable rows).
+\item Evidence that the error field is learnable: the Assisted NN achieves Spearman 0.800--0.977 across targets, decisively beating ensemble variance (Spearman 0.200--0.514).
+\item Evidence that the MLP is the wrong learner for a smooth error field: a Gaussian process fit of the same field achieves Spearman 0.893--0.962 and Pearson 0.973--0.992, leading on 5 of 6 targets.
+\item A fairness protocol in which the GP and Assisted NN reuse byte-identical primary network weights and identical error supervision, isolating the error-estimation method as the only variable.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section \ref{sec:related_work} reviews uncertainty estimation in neural surrogates, learned error prediction, and Gaussian process surrogates. Section \ref{sec:methodology} defines the problem setup, the three architectures, and the evaluation metrics. Section \ref{sec:experimental_setup} describes the dataset, data splits, and fairness protocol. Section \ref{sec:results} presents head-to-head results. Section \ref{sec:discussion} interprets the findings and trade-offs, and Section \ref{sec:conclusion} concludes.

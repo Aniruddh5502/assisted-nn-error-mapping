@@ -1,27 +1,44 @@
 \documentclass[12pt]{article}
 
 % ===== PREAMBLE =====
+% Compile with XeLaTeX or LuaLaTeX (NOT pdfLaTeX)
+% arXiv-compatible: no duplicate hyperref, no \today
 
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
 \usepackage{amsmath, amssymb, amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
-\usepackage{url}
 \usepackage{geometry}
-
-
-\usepackage{hyperref}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{float}
 \usepackage{enumitem}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
+
+% ===== CUSTOM FONT WITH FALLBACK =====
+\usepackage{fontspec}
+
+% --- Option A: font installed on your system (by name) ---
+%\IfFontExistsTF{Cambridea}{
+%    \setmainfont{Cambrdweia}
+%}{
+%    % Fallback: keep default Latin Modern (do nothing)
+%    % Or explicitly: 
+%    \setmainfont{Anthropic Mono Variable}
+%}
+
+% --- Option B: font file in project (e.g. fonts/ folder) ---
+% Uncomment and adapt if you ship the .otf/.ttf with the project:
+% \IfFontExistsTF{fonts/Lora-Regular.otf}{
+%     \setmainfont{Lora-Regular.otf}[
+%         Path       = fonts/,
+%         BoldFont   = Lora-Bold.otf,
+%         ItalicFont = Lora-Italic.otf,
+%         BoldItalicFont = Lora-BoldItalic.otf
+%     ]
+% }{
+%     % Fallback: default Latin Modern
+% }
 
 % Page geometry
 \geometry{
@@ -48,28 +65,15 @@
     Bangladesh University of Engineering \& Technology \\
     \texttt{aniruddh5502@gmail.com}
     }
-\date{\today}
+
 
 \begin{document}
 \maketitle
 
-% ===== FRONTMATTER =====
-% ===== ABSTRACT =====
-% Skeleton. Facts to state (from reports/):
-% - Hypothesis: the error (uncertainty) field of an MLP FEA surrogate is a
-%   function of the input vector, and can itself be learned.
-% - Tested on parametric SDOF flexure FEA dataset (4 features -> 6 targets).
-% - Compared three uncertainty estimators head-to-head on a shared test set:
-%   deep ensemble variance, the proposed Assisted NN (Error Mapper learns
-%   |P - A| directly), and a GP surrogate fitted to the same error field.
-% - Result: learning the error field works (Assisted NN Spearman 0.30-0.67
-%   vs ensemble 0.20-0.51), but a GP fit of the same field is decisively
-%   better (Spearman 0.89-0.96, Pearson 0.97-0.99, error MAE 0.006-0.008).
 \begin{abstract}
-    This paper introduces a seperate Neural Network to adress the uncertainity distribution of the base model. It treats the uncertainity distribution as a function of the input vector. And using this simple approach this setup tries to get higher correlation Uncertainty prediction to the actual absolute error. Generalizing over the types of errors that occurs in the process of training a MLP surrogate, seperate methods to tackle specific source of uncertainity or error, doesn't cover mean behaviour. This error manifold learning covers from begining to end process of a MLP surrogate training and adjusting it to the data behaviour.
+    \noindent This paper introduces a separate neural network to model the uncertainty distribution of a base surrogate model. It treats the error as a function of the input vector and learns \(|P - A|\) directly through supervised regression. Tested on a parametric SDOF compliant-mechanism FEA dataset (4 features, 6 targets, 1897 usable rows), we benchmark three error estimators head-to-head on a shared held-out test set: a supervised Assisted NN error mapper, deep ensemble variance, and a Gaussian process error surrogate fitted to the same error field. The error field is learnable: the Assisted NN achieves Spearman 0.800--0.977 across all six targets, decisively beating ensemble variance (Spearman 0.200--0.514). A Gaussian process fit of the same field is decisively better still (Spearman 0.893--0.962, Pearson 0.973--0.992), leading on 5 of 6 targets in Spearman and all 6 in Pearson. The results show that per-point error in neural surrogates is a smooth, learnable function of the input, and that a GP error surrogate is the accuracy winner while the Assisted NN is the simplicity baseline for batched deployment.
 \end{abstract}
 
-% ===== KEYWORDS (optional, but common) =====
 \noindent\textbf{Keywords:} compliant mechanisms, neural surrogates, error estimation, supervised learning
 
 

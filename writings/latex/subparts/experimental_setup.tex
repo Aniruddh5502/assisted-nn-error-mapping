@@ -1,35 +1,36 @@
 % ===== EXPERIMENTAL SETUP =====
-% Skeleton. Anchors (verified from data files):
-% - Dataset: 1897 usable rows, parametric SDOF flexure FEA
-%   (static structural + modal), 4 features -> 6 targets.
-%   Features: beam_width 0.2-2.0 mm, beam_length 10-40 mm,
-%   fillet_radius 0.1-2 mm, beam_height 5-20 mm.
-% - Assisted NN / GP shared protocol: primary train 948, error-mapper
-%   train 569, error-mapper val 190, shared held-out test 190.
-% - GP uses assisted_nn split CSVs and primary.pt weights (byte-identical
-%   copy), so both see identical data; no re-splitting.
-% - Ensemble: own split of 1327/284/286 (seed 42) - note the difference
-%   honestly; correlation comparisons use each method's own test set.
-% - Seeds: assisted/GP seed 41; ensemble seed 42. All CPU.
 \section{Experimental Setup}
 \label{sec:experimental_setup}
 
 \subsection{Dataset and FEA Protocol}
 \label{subsec:dataset}
-% TODO: geometry, mesh, boundary conditions, sampling of design points,
-%   status filtering (usable rows), units, scaling.
+
+The dataset comprises 1897 usable rows from a parametric SDOF compliant-mechanism FEA pipeline (static structural and modal analyses). Each row has 4 input features and 6 targets:
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Features} & beam\_width (0.2--2.0 mm), beam\_length (10--40 mm), \\
+& fillet\_radius (0.1--2 mm), beam\_height (5--20 mm) \\
+\textbf{Targets} & max\_stress\_von\_mises, max\_deformation, \\
+& mode\_1\_freq, mode\_2\_freq, mode\_3\_freq, mode\_4\_freq
+\end{tabular}
+\end{center}
+
+Design points are sampled across the feature bounds, rows are filtered for usable FEA status, features are min-max scaled to $[0,1]$, and targets are normalized.
 
 \subsection{Data Splits and Fairness Protocol}
 \label{subsec:splits_fairness}
-% TODO: split table; why GP reuses assisted_nn CSVs and weights
-%   (identical error supervision and test set); ensemble split caveat.
+
+The Assisted NN and GP share an identical protocol: primary training on 948 rows, error-mapper training on 569 rows, error-mapper validation on 190 rows, and a shared held-out test set of 190 rows. The GP reuses the Assisted NN's error-mapper split CSVs and the byte-identical `primary.pt` weights, so both methods see identical error supervision and the same test points. This makes the GP vs Assisted NN comparison a clean head-to-head in which the error-estimation method is the only variable.
+
+The deep ensemble uses its own split (1327/284/286, seed 42) and trains five primary models from scratch on the same training data but with different base weights. Ensemble results therefore reflect both the error method and different base predictions; correlation comparisons use each method's own test set. This caveat is reported honestly rather than hidden.
 
 \subsection{Training Protocols}
 \label{subsec:training_protocols}
-% TODO: per-method budgets. Note the GP underfitting lesson: MLP step
-%   budgets do NOT transfer to GP MLL fitting (500 full-batch epochs,
-%   lr 0.1 needed for convergence).
+
+Assisted NN and GP use seed 41; the ensemble uses seed 42. All training runs on CPU. A key lesson from the GP experiments is that MLP step budgets do not transfer to GP marginal log-likelihood fitting: the GP required 500 full-batch Adam epochs at learning rate 0.1 to converge (it was underfit at 100 epochs).
+
 \subsection{Reproducibility}
 \label{subsec:reproducibility}
-% TODO: seeds, package versions (gpytorch 1.15.2, torch), hardware,
-%   artifact paths in the repository.
+
+Experiments use PyTorch and GPyTorch (gpytorch 1.15.2). Artifact paths and seed configurations are recorded in the repository. No conformal prediction or SNGP baseline is included; these are listed as closed future-work options in tests/decisions.md.

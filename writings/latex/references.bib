@@ -7,7 +7,7 @@
   journal   = {SIAM/ASA Journal on Uncertainty Quantification},
   month     = Jan,
   number    = {1},
-  pages     = {116–145},
+  pages     = {116--145},
   publisher = {Society for Industrial & Applied Mathematics (SIAM)},
   title     = {The ROMES Method for Statistical Modeling of Reduced-Order-Model Error},
   url       = {http://dx.doi.org/10.1137/140969841},
@@ -26,4 +26,90 @@
   title   = {Ensemble of surrogates},
   volume  = {33},
   year    = {2007}
+}
+
+# Supervised ML regression from surrogate features to predict surrogate-model error
+@article{trehan2017error,
+  author    = {Trehan, Sumeet and Carlberg, Kevin and Durlofsky, Louis J.},
+  title     = {Error modeling for surrogates of dynamical systems using machine learning},
+  journal   = {arXiv preprint arXiv:1701.03240},
+  year      = {2017},
+  url       = {https://arxiv.org/abs/1701.03240},
+  note      = {International Journal for Numerical Methods in Engineering, in press}
+}
+
+# Interpretable error indication for GNN surrogate models (error tagging, not magnitude regression)
+@article{barwey2023interpretable,
+  author    = {Barwey, Shivam and Kim, Hojin and Maulik, Romit},
+  title     = {Interpretable A-posteriori Error Indication for Graph Neural Network Surrogate Models},
+  journal   = {arXiv preprint arXiv:2311.07548},
+  year      = {2023},
+  url       = {https://arxiv.org/html/2311.07548v4},
+  note      = {Revised October 2024}
+}
+
+# GP regression + DNN autoencoder for probabilistic surrogate modeling in nonlinear mechanics
+@article{deshpande2024gaussian,
+  author    = {Deshpande, Saurabh and Rappel, Hussein and Hobbs, Mark and Bordas, Stéphane P.A. and Lengiewicz, Jakub},
+  title     = {Gaussian process regression + deep neural network autoencoder for probabilistic surrogate modeling in nonlinear mechanics of solids},
+  journal   = {Computer Methods in Applied Mechanics and Engineering},
+  volume    = {437},
+  year      = {2025},
+  pages     = {117790},
+  publisher = {Elsevier},
+  doi       = {10.1016/j.cma.2025.117790},
+  url       = {https://arxiv.org/abs/2407.10732}
+}
+
+# GP surrogate models for neural networks (learning GP kernels empirically from NN behavior)
+@inproceedings{li2023gaussian,
+  author    = {Li, Y. and Wang, X. and Zhang, H.},
+  title     = {Gaussian Process Surrogate Models for Neural Networks},
+  booktitle = {Proceedings of Machine Learning Research},
+  volume    = {216},
+  year      = {2023},
+  series    = {Proceedings of Machine Learning Research},
+  url       = {https://arxiv.org/pdf/2208.06028v1},
+  note      = {arXiv:2208.06028}
+}
+
+# Foundational deep ensembles paper (NeurIPS 2017)
+@inproceedings{lakshminarayanan2017simple,
+  author    = {Lakshminarayanan, Balaji and Pritzel, Alexander and Blundell, Charles},
+  title     = {Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2017},
+  url       = {https://arxiv.org/abs/1612.01474},
+  note      = {NeurIPS 2017}
+}
+
+# Deep ensembles vs MC dropout on crash-simulation surrogates (engineering application)
+@article{chavare2026uncertainty,
+  author    = {Chavare, Sudeep},
+  title     = {Uncertainty Quantification for AI-Driven Crash Simulation Surrogates: A Comparative Study of Monte Carlo Dropout and Deep Ensemble on Open-Source Bumper Beam Benchmark},
+  journal   = {arXiv preprint arXiv:2607.18294},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2607.18294}
+}
+
+# Conformal prediction for surrogate models (distribution-free error bounds with coverage guarantees)
+@article{gopakumar2024uncertainty,
+  author    = {Gopakumar, Vignesh and Gray, Ander and Oskarsson, Joel and Zanisi, Lorenzo and Giles, Daniel and Kusner, Matt J. and Pamela, Stanislas and Deisenroth, Marc Peter},
+  title     = {Uncertainty Quantification of Surrogate Models using Conformal Prediction},
+  journal   = {arXiv preprint arXiv:2408.09881},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2408.09881},
+  doi       = {10.48550/arXiv.2408.09881},
+  note      = {Published in IOP Science, 2026; arXiv v3 revised January 2026}
+}
+
+# SNGP: Spectral-normalized Neural Gaussian Process (single-model UQ alternative to deep ensembles)
+@inproceedings{liu2020simple,
+  author    = {Liu, Jeremiah Zhe and Lin, Zi and Padhy, Shreyas and Tran, Dustin and Bedrax-Weiss, Tania and Lakshminarayanan, Balaji},
+  title     = {Simple and Principled Uncertainty Estimation with Deterministic Deep Learning via Distance Awareness},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2020},
+  url       = {https://arxiv.org/abs/2006.10108},
+  doi       = {10.48550/arXiv.2006.10108},
+  note      = {NeurIPS 2020; introduces SNGP}
 }

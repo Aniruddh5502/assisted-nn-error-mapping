@@ -1,24 +1,15 @@
 % ===== RELATED WORK =====
-% Skeleton. Candidate threads (from lit/):
-% - Deep ensembles as uncertainty proxies (member variance as sigma).
-% - Learned error predictors: Leifsson et al. 2022 (ICC S), NN error
-%   approximations guiding adaptive sampling (iterative; ours is a
-%   one-shot head-to-head study on a real FEA dataset). Cite:
-%   10.1007/978-3-031-08757-8_35 (already in references.bib).
-% - GP surrogates for FEA (kriging) and GP error/bias modeling.
-% - SNGP and distance-aware inference (deprecated for us: distance
-%   features are not factual error bounds; mention briefly as a
-%   negative result or omit).
 \section{Related Work}
+\label{sec:related_work}
 
 \subsection{Uncertainty Estimation in Neural Surrogates}
-% TODO: ensembles, MC dropout, variational/Bayesian NNs, SNGP.
+
+Deep ensembles estimate uncertainty from the spread of predictions across multiple independently trained members \cite{lakshminarayanan2017simple, goel2007ensemble}. Member variance is attractive because it requires no labels beyond the training targets, but it measures agreement rather than correctness: members trained on the same data can converge to correlated errors, yielding weak correlation with actual per-point error. Deep ensembles have recently been applied to crash-simulation surrogates \cite{chavare2026uncertainty}, confirming their use in engineering applications. Other approaches include Monte Carlo dropout and variational Bayesian neural networks, which approximate posterior uncertainty through weight sampling, and Spectral-normalized Neural Gaussian Processes (SNGP) \cite{liu2020simple}, which use distance-aware features. Distance features, however, are not factual error bounds and are not pursued here. Conformal prediction offers a complementary, distribution-free approach that provides statistically guaranteed marginal coverage for surrogate models \cite{gopakumar2024uncertainty}, making it a relevant baseline for future comparison.
 
 \subsection{Error Prediction and Adaptive Surrogate Modeling}
-% TODO: Leifsson et al. iterative error-network cycle; difference: we
-% benchmark error learners directly, on a fixed dataset, against
-% ensemble variance and a GP.
+
+Learned error predictors treat the error itself as a regression target. Supervised ML regression from surrogate-produced features to predict surrogate-model error has been explored for dynamical-system surrogates \cite{trehan2017error}, using random forests and LASSO rather than a neural network. Interpretable error indication for GNN surrogates \cite{barwey2023interpretable} identifies regions contributing most to forecasting error, but performs error tagging rather than scalar magnitude regression. Our approach differs from these in that we perform a one-shot, head-to-head benchmark of error learners on a fixed FEA dataset rather than an iterative sampling loop, and we compare the learned error mapper directly against ensemble variance and a Gaussian process on identical data using a supervised neural network to regress $|P - A|$ from the input vector.
 
 \subsection{Gaussian Process Surrogates in Structural Design}
-% TODO: kriging heritage, GP posterior std as UQ, our use of GP as an
-% error-field learner on top of a frozen MLP (hybrid NN/GP).
+
+Gaussian processes have a long heritage in structural mechanics as kriging surrogates, with the GP posterior standard deviation commonly used as an uncertainty indicator. Drohmann and Carlberg \cite{Drohmann_2015} model reduced-order-model error directly with a GP, showing that the error field can be learned from data. Subsequent work has combined GP regression with deep neural network autoencoders for probabilistic surrogate modeling in nonlinear mechanics \cite{deshpande2024gaussian}, applying a GP in the latent space of a DNN autoencoder for solution-prediction uncertainty. GP surrogate models for neural networks have also been studied by learning GP kernels empirically from NN behavior \cite{li2023gaussian}. Our work extends this line of research to a hybrid NN/GP design: a frozen MLP produces the base prediction, and a GP learns the error field $E(\mathbf{x}) = |P - A|$ directly on top of it. Unlike the GP posterior standard deviation (uncertainty about the error estimate), we use the GP posterior mean as the predicted error magnitude.

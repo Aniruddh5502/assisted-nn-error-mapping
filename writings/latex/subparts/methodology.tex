@@ -1,53 +1,52 @@
 % ===== METHODOLOGY =====
-% Skeleton. Anchors (verified from tests/ code):
-% - Primary: MLP 4 -> 32 -> 32 -> 6, ReLU hidden, linear output.
-% - Targets: max_stress_von_mises, max_deformation, mode_1..4_freq.
-% - Error field: E(x) = |P(x) - A(x)|, per target, in normalized target space.
-% - Assisted NN: second MLP (same 32-32 shape) learns E(x) from x alone.
-% - Ensemble: 10 members, 4->32->32->6 each, variance across members as
-%   predicted uncertainty.
-% - GP error surrogate: frozen primary MLP for forward pass; batched exact
-%   GP (RBF kernel, ARD over 4 features, linear mean), one head per target
-%   error, full-batch Adam lr 0.1 on the marginal log-likelihood, 500
-%   epochs, trained on the SAME error data as the Error Mapper.
 \section{Methodology}
 \label{sec:methodology}
 
 \subsection{Problem Setup and Notation}
 \label{subsec:notation}
-% TODO: dataset D = {(x_i, y_i)}, surrogate f_theta, error field
-% E(x) = |f_theta(x) - y(x)|, goal: learn g(x) ~ E(x).
+
+Given a dataset $\mathcal{D} = \{(\mathbf{x}_i, \mathbf{y}_i)\}_{i=1}^N$ of design vectors $\mathbf{x} \in \mathbb{R}^4$ and FEA targets $\mathbf{y} \in \mathbb{R}^6$, a primary surrogate $f_\theta: \mathbb{R}^4 \to \mathbb{R}^6$ predicts the targets. The absolute error per target is defined as
+
+\begin{equation}
+E(\mathbf{x}) = |f_\theta(\mathbf{x}) - \mathbf{y}|
+\end{equation}
+
+computed per target. The goal is to learn an error predictor $g(\mathbf{x}) \approx E(\mathbf{x})$ from the input vector alone, so that at inference time the surrogate can report both a prediction and an estimated error.
+
+The six targets are \texttt{max\_stress\_von\_mises}, \texttt{max\_deformation}, and \texttt{mode\_1\_freq} through \texttt{mode\_4\_freq}. The four features are \texttt{beam\_width}, \texttt{beam\_length}, \texttt{fillet\_radius}, and \texttt{beam\_height}.
 
 \subsection{Primary Surrogate}
 \label{subsec:primary_surrogate}
-% TODO: architecture, training, normalization (min-max features,
-% normalized targets; errors in normalized target space, range ~0-0.54).
+
+The primary surrogate is an MLP with architecture 4--32--32--6: four inputs, two hidden layers of 32 ReLU units, and a linear output layer of six units. Features are min-max scaled to $[0,1]$ and targets are normalized. The error field is computed in normalized target space, where errors range approximately 0--0.54. Error prediction is therefore a regression task in normalized units, not raw physical units.
 
 \subsection{Hypothesis: The Error Field as a Learnable Function}
 \label{subsec:error_field_hypothesis}
-% TODO: statement and justification; the error mapper learns the error
-% as a direct regression target rather than inferring it from ensemble
-% agreement or posterior variance.
+
+We hypothesize that $E(\mathbf{x})$ is a smooth, deterministic function of $\mathbf{x}$ because the FEA data is deterministic (low aleatoric noise). Consequently, $|P - A|$ can be learned directly by supervised regression rather than inferred indirectly from ensemble agreement or posterior variance.
 
 \subsection{Assisted Neural Network (Error Mapper)}
 \label{subsec:assisted_nn}
-% TODO: two-stage training, error dataset construction (error_df 569
-% training + 190 validation rows), loss, model selection.
+
+The Assisted NN is a second MLP with the same 32--32 hidden shape as the primary. It is trained in two stages: first the primary surrogate is trained on $\{(\mathbf{x}_i, \mathbf{y}_i)\}$, then the error mapper is trained on $\{(\mathbf{x}_i, E_i)\}$ where $E_i = |f_\theta(\mathbf{x}_i) - \mathbf{y}_i|$. The error mapper sees only $\mathbf{x}$, never the primary prediction, and learns to predict the error magnitude directly. Training uses 569 rows with 190 held-out validation rows, using mean-squared-error loss.
 
 \subsection{Baseline: Deep Ensemble Variance}
 \label{subsec:ensemble_baseline}
-% TODO: 10 members, member variance as uncertainty; note it is
-% unsupervised (never sees the actual error).
+
+The deep ensemble baseline consists of 10 independently trained MLPs, each with architecture 4--32--32--6. Predicted uncertainty is the variance across member predictions. This method is unsupervised with respect to the error: it never sees the actual error $|P - A|$ during training. It trains on its own data split (1327/284/286, seed 42), which differs from the Assisted NN and GP splits --- a caveat noted in Section \ref{subsec:splits_fairness}.
 
 \subsection{Gaussian Process Error Surrogate}
 \label{subsec:gp_surrogate}
-% TODO: hybrid design (frozen NN forward pass + GP on the error field),
-% kernel, MLL training, why identical data/selection rules keep the
-% comparison fair.
+
+The GP error surrogate uses a hybrid design. The primary MLP forward pass is frozen, and a batched exact Gaussian process learns the error field $E(\mathbf{x})$ on top of it. The GP uses an RBF kernel with automatic relevance determination (ARD) over the 4 features and a linear mean function. One GP head is trained per target error. Training uses full-batch Adam on the negative marginal log-likelihood with learning rate 0.1 for 500 epochs. The GP reuses the Assisted NN's error-mapper training CSVs and primary.pt weights (byte-identical copy), so both methods see identical error supervision and the same held-out test set.
 
 \subsection{Evaluation Metrics}
 \label{subsec:metrics}
-% TODO: the three judging metrics:
-% 1) Spearman + Pearson correlation of predicted vs actual error;
-% 2) MAE/RMSE of predicted error vs actual error;
-% 3) calibration: 10-bin binned scatter, slope/intercept/R^2.
+
+Every experiment is judged on exactly three metrics:
+
+\begin{enumerate}
+\item \textbf{Correlation:} Spearman and Pearson correlation of predicted error vs actual absolute error, per target. This is unit-agnostic and is the primary cross-model metric because it measures the ranking of high-error vs low-error points.
+\item \textbf{MAE/RMSE:} mean absolute error and root mean squared error of predicted error vs actual error. These are within-model diagnostics only and are not comparable across models, because Assisted NN and GP predict normalized-space error while ensemble variance is in raw output space.
+\item \textbf{Calibration:} 10-bin binned scatter of predicted vs actual error, reporting slope, intercept, and $R^2$. This is a secondary, unit-agnostic shape check that must be read jointly with correlation; it is not a standalone ranking criterion.
+\end{enumerate}

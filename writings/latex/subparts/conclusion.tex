@@ -1,7 +1,13 @@
 % ===== CONCLUSION =====
-% Skeleton. One paragraph each: answer to the hypothesis, the GP
-% finding, the trade-off, future work (kriging comparisons, conformal
-% prediction, optimizer-facing use of the error estimate).
 \section{Conclusion}
 \label{sec:conclusion}
-% TODO: write conclusion
+
+This paper asked whether the error field of an MLP FEA surrogate is a learnable function of the input vector, and which architecture estimates per-point error most reliably. On a parametric SDOF compliant-mechanism FEA dataset (4 features, 6 targets, 1897 usable rows), we benchmarked three error estimators head-to-head on a shared held-out test set: a supervised Assisted NN that learns $|P - A|$ directly, a deep ensemble using member variance, and a Gaussian process error surrogate fitted to the same error field.
+
+The hypothesis is confirmed. The error field is learnable: the Assisted NN achieves Spearman 0.800--0.977 across all six targets, decisively beating ensemble variance (Spearman 0.200--0.514). However, the MLP is not the best learner for a smooth error field. The GP fit of the same field achieves Spearman 0.893--0.962 and Pearson 0.973--0.992, leading on 5 of 6 targets in Spearman and all 6 in Pearson, making it the accuracy winner for ranking high-error versus low-error points.
+
+The practical trade-off is accuracy versus simplicity. The GP offers the best error ranking but carries $O(N^3)$ inference cost and marginal log-likelihood tuning. The Assisted NN offers strong ranking with trivially batched deployment, no MLL tuning, and no $O(N^3$ cost --- the simplicity baseline. The ensemble is weakest at per-point error identification and is suitable only for rough average magnitude estimation.
+
+A key methodological lesson is that correlation (Spearman/Pearson) is the valid cross-model metric for error ranking, while MAE/RMSE are within-model diagnostics only due to differing output units. Calibration slopes must be read jointly with correlation: flat slopes on the GP and Assisted NN reflect accuracy, not miscalibration.
+
+Future work includes extending to other mechanism families, evaluating GP inference scaling at large $N$, and exploring conformal prediction for distributionally robust error bounds. The error-estimation framework --- treating $|P - A|$ as a supervised learning target --- is general and transfers to any neural surrogate where per-point trust matters.

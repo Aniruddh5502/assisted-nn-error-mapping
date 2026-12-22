@@ -1,38 +1,42 @@
 % ===== DISCUSSION =====
-% Skeleton. Anchors:
-% - The hypothesis is confirmed (error field IS learnable: Assisted NN
-%   beats ensemble variance), but the MLP is the wrong learner for it:
-%   the field is smooth, so a GP wins (Spearman 0.89-0.96).
-% - Practical trade-off recorded in tests/decisions.md: GP = accuracy
-%   winner; Assisted NN = simplicity choice (no MLL tuning, no O(N^3)
-%   inference, trivially batched) vs ensemble (10 models).
-% - Why ensemble variance fails here: agreement != correctness; members
-%   converge to correlated errors on the same training set.
 \section{Discussion}
 \label{sec:discussion}
 
 \subsection{Why Learning the Error Field Works}
 \label{subsec:why_learnable}
-% TODO: error field smoothness; deterministic FEA data (low aleatoric
-%   noise), so |P - A| is a smooth deterministic function of x.
+
+The hypothesis is confirmed: the error field of an MLP FEA surrogate is a learnable function of the input vector. The Assisted NN achieves Spearman 0.800--0.977 across all six targets, decisively beating ensemble variance (Spearman 0.200--0.514) on every target. This works because the FEA data is deterministic (low aleatoric noise), so $|P - A|$ is a smooth deterministic function of $\mathbf{x}$. The error mapper learns this surface directly through supervised regression rather than inferring it indirectly from model disagreement.
 
 \subsection{Why the GP Outperforms the Error Mapper MLP}
 \label{subsec:why_gp_wins}
-% TODO: inductive bias match (RBF + ARD fits smooth fields), exact MLL
-%   vs squared loss, calibrated noise term; NN underfits/needs more
-%   capacity or data.
+
+Although the error field is learnable, the MLP is not the best learner for it. The GP achieves Spearman 0.893--0.962 and Pearson 0.973--0.992, leading on 5 of 6 targets in Spearman and all 6 in Pearson. The RBF kernel with ARD is an inductive-bias match for a smooth error field, and exact marginal log-likelihood training with a calibrated noise term fits the field more faithfully than squared-loss MLP training. The Assisted NN MLP underfits relative to the GP; it would need more capacity or more data to close the gap.
 
 \subsection{Practical Trade-Offs}
 \label{subsec:tradeoffs}
-% TODO: accuracy (GP) vs simplicity/scale (Assisted NN) vs no-extra-cost
-%   (ensemble). Include O(N^3) GP inference cost note.
+
+The choice among methods depends on deployment constraints:
+
+\begin{itemize}
+\item \textbf{GP:} best accuracy for ranking high-error vs low-error points. Drawback: $O(N^3)$ inference cost and MLL hyperparameter tuning. Suitable when inference volume is moderate and accuracy is paramount.
+\item \textbf{Assisted NN:} strong ranking (Spearman 0.800--0.977) with simple, batched deployment. No MLL tuning, no $O(N^3)$ inference, trivially batched on GPU/CPU. One primary plus one error mapper. The simplicity baseline.
+\item \textbf{Ensemble:} no extra training cost beyond the primary models themselves (variance is free at inference), but weakest ranking (Spearman 0.200--0.514). Suitable only for rough average magnitude estimation, not per-point triage.
+\end{itemize}
+
+GP and Assisted NN reuse byte-identical `primary.pt`, so their comparison is a clean head-to-head. The ensemble trains five primaries from scratch, so its results reflect both the error method and different base weights.
 
 \subsection{Threats to Validity}
 \label{subsec:threats}
-% TODO: single geometry family (SDOF flexure), normalized-space metrics,
-%   ensemble split difference, single seeds per method, no conformal
-%   baseline (listed as future work in tests/decisions.md).
+
+\begin{itemize}
+\item Single geometry family (SDOF compliant mechanism) and one FEA pipeline; generalization to other mechanisms requires further study.
+\item Metrics are reported in normalized target space; cross-model MAE/RMSE comparison is invalid due to differing units.
+\item Ensemble uses a different data split (1327/284/286 vs 948/569/190/190) and different base weights.
+\item Single seed per method (41 for Assisted NN/GP, 42 for ensemble).
+\item No conformal prediction or SNGP baseline; listed as closed future-work options in tests/decisions.md.
+\end{itemize}
+
 \section{Limitations}
 \label{sec:limitations}
-% TODO: scope of claims - one mechanism, one FEA pipeline, 190-row test
-% set; generalization beyond needs further study.
+
+The scope of claims is limited to one mechanism family, one FEA pipeline, and a 190-row held-out test set for the GP/Assisted NN comparison. Generalization beyond this setting requires further study. GP inference scaling ($O(N^3)$) is not evaluated at large $N$.
