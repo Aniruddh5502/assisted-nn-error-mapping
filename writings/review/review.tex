@@ -1,0 +1,302 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\geometry{letterpaper, top=1in, bottom=1in, left=1in, right=1in}
+
+\title{Adversarial Review: \emph{Learning the Error Landscape: Supervised Error Estimation for Neural Surrogates of Compliant Mechanisms}}
+\author{Reviewer Agent}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section*{Review Type}
+Adversarial research review. Attack claims, never the person. The burden of proof is on the claim.
+
+\section*{Reviewed Files}
+\begin{itemize}
+\item writings/latex/main.tex
+\item writings/latex/subparts/introduction.tex
+\item writings/latex/subparts/related_work.tex
+\item writings/latex/subparts/methodology.tex
+\item writings/latex/subparts/experimental_setup.tex
+\item writings/latex/subparts/results.tex
+\item writings/latex/subparts/discussion.tex
+\item writings/latex/subparts/conclusion.tex
+\item writings/latex/subparts/appendix.tex
+\item writings/latex/references.bib
+\item tests/decisions.md
+\item tests/ensemble_test/core/model.py
+\item tests/ensemble_test/core/trainer.py
+\item tests/ensemble_test/src/main.py
+\item tests/ensemble_test/results/Ensemble-Variance-Error-Estimate.md
+\item tests/assisted_nn/results/analytics.md
+\item tests/gaussian_process/results/gp_report.md
+\end{itemize}
+
+\section*{Overall Verdict}
+\textbf{FIX BEFORE PROCEEDING.} Several claims are unsupported, contradicted, or confounded. The paper is not ready as written.
+
+\section{Summary of the Paper}
+
+The paper proposes learning the error field of a neural surrogate for a parametric SDOF compliant-mechanism FEA dataset (4 features, 6 targets, 1897 usable rows). Three error estimators are benchmarked on a shared held-out test set: (1) a supervised Assisted NN that regresses $|P - A|$ directly from the input vector, (2) deep ensemble variance as an unsupervised proxy, and (3) a Gaussian process error surrogate fitted on top of the same frozen primary MLP. The paper claims the error field is learnable, that the GP is the accuracy winner for error ranking (Spearman 0.893--0.962, Pearson 0.973--0.992), and that the Assisted NN is the simplicity baseline. A fairness protocol is claimed in which GP and Assisted NN reuse byte-identical primary weights and identical error supervision.
+
+\section{Strengths}
+
+\begin{itemize}
+\item \textbf{Explicit metric hierarchy.} The paper correctly identifies correlation (Spearman/Pearson) as the primary cross-model metric and explicitly flags MAE/RMSE as within-model diagnostics only due to differing output units (D5 in tests/decisions.md). This is methodologically sound.
+\item \textbf{Fairness protocol for GP vs Assisted NN.} GP and Assisted NN reuse byte-identical \texttt{primary.pt}, identical error-mapper CSVs, and the same 190-row held-out test set. This makes the GP vs Assisted NN comparison a clean head-to-head (D6).
+\item \textbf{Honest caveats.} The paper acknowledges that the ensemble uses a different split (1327/284/286 vs 948/569/190/190), different seed (42 vs 41), and different primary weights. This is reported in methodology.tex and discussion.tex rather than hidden.
+\item \textbf{Consistent numerical results.} The correlation, MAE/RMSE, and calibration values in the paper match those in tests/decisions.md, tests/assisted\_nn/results/analytics.md, tests/gaussian\_process/results/gp\_report.md, and tests/ensemble\_test/results/Ensemble-Variance-Error-Estimate.md.
+\item \textbf{Cross-validation check.} Five-fold CV Spearman (0.898--0.944) is reported and is close to test performance, arguing against severe overfitting.
+\end{itemize}
+
+\section{Weaknesses, Inconsistencies, and Contradictions}
+
+\subsection{High Severity (Blocking)}
+
+\subsubsection{H1: Ensemble size inconsistency (5 vs 10)}
+
+\textbf{Location:} writings/latex/subparts/methodology.tex (subsection \ref{subsec:ensemble\_baseline}) says ``The deep ensemble baseline consists of 10 independently trained MLPs.'' writings/latex/subparts/discussion.tex (subsection \ref{subsec:tradeoffs}) says ``The ensemble trains five primaries from scratch.'' tests/decisions.md (D6) says the ensemble trains five primary models. The code default in tests/ensemble\_test/core/model.py is \texttt{ensemble\_size=10}.
+
+\textbf{Problem:} The paper never resolves whether the ensemble has 5 or 10 members. This directly affects the reproducibility of the ensemble results and the interpretation of ensemble variance as an uncertainty estimator. A reader cannot determine from the paper what was actually run.
+
+\textbf{Fix:} Resolve the discrepancy (check the actual checkpoint), state the ensemble size explicitly and consistently in methodology.tex, results.tex, discussion.tex, and appendix.tex, and match it to the code.
+
+\subsubsection{H2: Calibration interpretation (``flat slope = accuracy'') is unsupported}
+
+\textbf{Location:} writings/latex/subparts/results.tex (subsection \ref{subsec:results\_calibration}), writings/latex/subparts/discussion.tex, writings/latex/subparts/conclusion.tex.
+
+\textbf{Problem:} The paper interprets flat calibration slopes (GP: 0.005--0.088; Assisted NN: -0.000--0.143) as a ``signature of accuracy'' rather than miscalibration. This is a post-hoc rationalization with no supporting evidence. A flat slope could equally mean the model predicts near-constant error for all points (uninformative). The paper provides no reliability diagram, expected calibration error (ECE), or sharpness analysis to distinguish accuracy from uninformativeness. Moreover, GP calibration $R^2$ ranges 0.019--0.766 (mode\_2\_freq: $R^2=0.019$), meaning the linear fit explains almost no variance for some targets --- this is not evidence of accuracy.
+
+\textbf{Fix:} Remove the claim that flat slope implies accuracy, or support it with additional calibration diagnostics (reliability diagrams, ECE, sharpness). At minimum, reframe as an observation rather than an interpretation.
+
+\subsubsection{H3: No confidence intervals or significance testing for correlation differences}
+
+\textbf{Location:} writings/latex/subparts/results.tex (subsection \ref{subsec:results\_correlation}), writings/latex/subparts/discussion.tex.
+
+\textbf{Problem:} GP vs Assisted NN Spearman differences are small on some targets (e.g., max\_stress: 0.937 vs 0.932; mode\_3: 0.893 vs 0.800). With $n=190$ test points, the standard error of Spearman is approximately 0.07. Differences of 0.05--0.07 are within noise. No paired significance test (e.g., Steiger's Z-test for dependent correlations) is reported. No confidence intervals are provided for any correlation value. The claim that GP ``leads on 5 of 6 targets'' is descriptive only.
+
+\textbf{Fix:} Add bootstrap confidence intervals for all correlation values and a paired significance test between GP and Assisted NN per target. Apply multiple-comparison correction (6 targets $\times$ 2 metrics).
+
+\subsubsection{H4: MAE/RMSE table invites cross-model comparison despite caveat}
+
+\textbf{Location:} writings/latex/subparts/results.tex (subsection \ref{subsec:results\_mae\_rmse}), writings/latex/subparts/appendix.tex.
+
+\textbf{Problem:} The paper states MAE/RMSE are not cross-model comparable (Assisted NN and GP in normalized space; ensemble in raw output space), but then presents them side-by-side in the same table with no unit labels. A reader can easily (and incorrectly) read the ensemble's lower MAE (0.0035--0.0054) as evidence it is more accurate than GP (0.0058--0.0083) or Assisted NN (0.0071--0.0101).
+
+\textbf{Fix:} Add unit columns to the MAE/RMSE table, present per-model only, or remove the side-by-side table entirely. Make the caveat visually prominent.
+
+\subsubsection{H5: Five-fold CV procedure undocumented}
+
+\textbf{Location:} writings/latex/subparts/results.tex (subsection \ref{subsec:results\_cv}), tests/decisions.md (D1).
+
+\textbf{Problem:} Five-fold CV Spearman (0.898--0.944) is cited as supporting smoothness and ruling out leakage, but the CV procedure is not described in methodology.tex, and no CV code was found in tests/. It is unclear whether folds share the same frozen \texttt{primary.pt}, how splits are constructed, or whether test rows are truly disjoint from training folds.
+
+\textbf{Fix:} Document the CV procedure (fold construction, whether primary weights are refit per fold, disjointness verification) in methodology.tex, or remove the CV claim.
+
+\subsubsection{H6: GP epoch mismatch}
+
+\textbf{Location:} writings/latex/subparts/methodology.tex (\ref{subsec:gp\_surrogate}), writings/latex/subparts/results.tex (\ref{subsec:results\_training}).
+
+\textbf{Problem:} The paper states the GP trains for 500 full-batch Adam epochs at lr=0.1. The code default in tests/gaussian\_process/src/gp\_trainer.py is 200 epochs. These must be aligned.
+
+\textbf{Fix:} Align the paper and code (state 500 in code, or 200 in paper, and verify which was actually used).
+
+\subsection{Medium Severity (Major)}
+
+\subsubsection{M1: Ensemble comparison is confounded}
+
+\textbf{Location:} writings/latex/subparts/methodology.tex (\ref{subsec:ensemble\_baseline}), writings/latex/subparts/experimental\_setup.tex (\ref{subsec:splits\_fairness}), writings/latex/subparts/discussion.tex (\ref{subsec:threats}).
+
+\textbf{Problem:} The ensemble uses a different data split (1327/284/286, seed 42), different base weights (5 primaries trained from scratch), and a different test-set size (286 vs 190). The paper acknowledges this (D6) but still presents all three methods in one head-to-head table. The ensemble's weak correlation partly reflects different base predictions, not just the error method. The head-to-head ranking is therefore not a clean comparison.
+
+\textbf{Fix:} Either (a) retrain the ensemble on the same split as Assisted NN/GP, or (b) present ensemble results in a separate table clearly labeled as not directly comparable, or (c) run ensemble members on the same primary weights as Assisted NN.
+
+\subsubsection{M2: Target normalization method not stated}
+
+\textbf{Location:} writings/latex/subparts/methodology.tex (\ref{subsec:primary\_surrogate}), writings/latex/subparts/experimental\_setup.tex (\ref{subsec:dataset}).
+
+\textbf{Problem:} The paper states ``targets are normalized'' but does not specify the normalization method (min-max? z-score? mean-centering?). This affects reproducibility of the MAE/RMSE values in normalized space and the interpretation of the error field range (~0--0.54).
+
+\textbf{Fix:} State the exact normalization procedure for targets and features.
+
+\subsubsection{M3: Error data construction not auditable from code}
+
+\textbf{Location:} tests/assisted\_nnt/ (assisted NN code), writings/latex/subparts/methodology.tex.
+
+\textbf{Problem:} The error mapper is supposed to regress $|P - A|$, but the code in tests/assisted\_nnt/utils/data\_loader.py splits the scaled dataset into train/error/val/test where the ``error'' split contains scaled features and scaled targets --- not $|P - A|$ values. It is unclear how \texttt{error\_df.csv} (containing $|P - A|$) is constructed.
+
+\textbf{Fix:} Document how $|P - A|$ is computed and stored for error-mapper training. Verify the code path matches the paper's description.
+
+\subsubsection{M4: Assisted NN training duration not reported}
+
+\textbf{Location:} writings/latex/subparts/methodology.tex (\ref{subsec:assisted\_nn}).
+
+\textbf{Problem:} The paper states the error mapper trains using MSE loss but does not report the number of epochs. The code \_\_main\_\_ block uses 3000 epochs while the class default is 200. Without this, the simplicity claim (no tuning) is unsupported.
+
+\textbf{Fix:} Report Assisted NN training epochs and any hyperparameter search performed.
+
+\subsection{Low Severity (Minor)}
+
+\subsubsection{m1: P-values reported as 0}
+
+\textbf{Location:} tests/assisted\_nnt/results/analytics.md (pearson\_p = 0).
+
+\textbf{Problem:} Pearson p-values are reported as exactly 0, which is impossible. They should be reported as \texttt{<0.001} or in scientific notation.
+
+\subsubsection{m2: Fontspec requires XeLaTeX/LuaLaTeX}
+
+\textbf{Location:} writings/latex/main.tex (preamble).
+
+\textbf{Problem:} The paper uses \texttt{fontspec} and states it must compile with XeLaTeX or LuaLaTeX (not pdfLaTeX). This should be noted in submission instructions.
+
+\subsubsection{m3: Terminology inconsistency}
+
+\textbf{Location:} writings/latex/subparts/discussion.tex (\ref{sec:limitations} is a section, but \ref{subsec:threats} is a subsection).
+
+\textbf{Problem:} The Limitations section (\ref{sec:limitations}) duplicates content from Threats to Validity (\ref{subsec:threats}). Consider merging or distinguishing them clearly.
+
+\section{Recommendations for Revision}
+
+\begin{enumerate}[label=\arabic*.]
+\item Resolve the ensemble size (5 vs 10) and state it consistently everywhere.
+\item Remove or support the ``flat slope = accuracy'' calibration interpretation with additional diagnostics.
+\item Add bootstrap confidence intervals and paired significance tests for all correlation comparisons.
+\item Add unit labels to the MAE/RMSE table or present per-model only; prevent cross-model misreading.
+\item Document the 5-fold CV procedure or remove the CV claim.
+\item Align GP epochs (500 in paper vs 200 in code default).
+\item State the target normalization method explicitly.
+\item Document how $|P - A|$ error data is constructed and verify code matches paper.
+\item Either retrain the ensemble on the same split as GP/Assisted NN, or clearly separate ensemble results from the clean head-to-head comparison.
+\item Report Assisted NN training epochs and hyperparameter settings.
+\end{enumerate}
+
+\section{Minor Typos and Formatting Issues}
+
+\begin{itemize}
+\item P-values reported as exactly 0 in analytics.md --- report as \texttt{<0.001}.
+\item Discussion \ref{subsec:tradeoffs} says ``five primaries'' while methodology says ``10 independently trained MLPs'' --- resolve.
+\item The Limitations section duplicates Threats to Validity content --- consider merging.
+\item Fontspec note: paper requires XeLaTeX/LuaLaTeX, not pdfLaTeX.
+\end{itemize}
+
+\section{Novelty and Prior Work Assessment}
+
+Based on references.bib and related\_work.tex, the individual components are established:
+\begin{itemize}
+\item Drohmann \& Carlberg (2015): GP for ROM error modeling --- directly related.
+\item Trehan et al. (2017): Supervised ML error prediction from surrogate features --- directly related.
+\item Lakshminarayanan et al. (2017): Deep ensembles for uncertainty --- directly related baseline.
+\item Deshpande et al. (2025): GP + DNN autoencoder for probabilistic surrogate modeling --- most similar prior work (hybrid NN/GP).
+\item Liu et al. (2020): SNGP --- mentioned as future work.
+\item Gopakumar et al. (2024): Conformal prediction --- mentioned as future work.
+\end{itemize}
+
+\textbf{Novelty classification:} Application / Empirical finding. The specific combination of (frozen MLP primary + separate GP error mapper + head-to-head benchmark vs Assisted NN and ensemble on a compliant-mechanism FEA dataset) appears to be a novel application, but the individual components (supervised error mapping, ensemble variance, GP error modeling) are all established. The paper does not claim methodological novelty; it claims an empirical finding (error field is learnable, GP is the best learner for it).
+
+\section{Method and Metric Audit}
+
+\subsection{Metrics}
+\begin{itemize}
+\item Spearman + Pearson: Standard, unit-agnostic. Appropriate as primary cross-model metric.
+\item MAE/RMSE: Correctly flagged as non-comparable across models.
+\item Calibration (10-bin binned scatter): Non-standard but defined.
+\item No confidence intervals for correlations.
+\item No multiple-comparison correction for 36 correlation values.
+\end{itemize}
+
+\subsection{Units}
+\begin{itemize}
+\item Features: min-max scaled to [0,1].
+\item Targets: normalized (method not stated).
+\item Error: computed in normalized target space (range ~0--0.54).
+\item Ensemble: variance in raw output space (not comparable).
+\end{itemize}
+
+\subsection{Fairness}
+\begin{itemize}
+\item GP vs Assisted NN: fair (identical \texttt{primary.pt}, same splits, same test set).
+\item Ensemble vs others: unfair (different split, seed, primary weights, test-set size). Acknowledged but unresolved.
+\end{itemize}
+
+\section{Code Audit (Read-Only)}
+
+\subsection{tests/assisted\_nnt/}
+\item[\checkmark] \texttt{models.py}: Primary and ErrorMapper both 4--32--32--6 ReLU MLP. Consistent with paper.
+\item[\checkmark] \texttt{trainer\_errormapper.py}: MSE loss. Epochs: 3000 in \_\_main\_\_ vs 200 class default. Paper does not state.
+\item[\texttimes] Error data construction: unclear how $|P - A|$ is computed and stored in \texttt{error\_df.csv}. Not auditable from files read.
+
+\subsection{tests/gaussian\_process/}
+\item[\checkmark] \texttt{gp\_trainer.py}: Batched exact GP, RBF ARD, linear mean, float64, Adam lr=0.1.
+\item[\texttimes] Epochs: paper says 500, code default is 200. Mismatch.
+\item[\checkmark] \texttt{evaluator.py}: Correlation, MAE/RMSE, calibration computed correctly. Uses same \texttt{primary.pt}.
+
+\subsection{tests/ensemble\_test/}
+\item[\texttimes] \texttt{model.py}: Default \texttt{ensemble\_size=10}. Paper says 10 in methodology, 5 in discussion and decisions.md. Unresolved.
+\item[\checkmark] \texttt{trainer.py}: Each member trained separately with own optimizer. Early stopping patience=50.
+
+\section{Blocking Issues (Must Fix Before Proceeding)}
+
+\begin{enumerate}[label=B\arabic*.]
+\item \textbf{Ensemble size inconsistency (5 vs 10).} Must resolve and state consistently.
+\item \textbf{Calibration interpretation unsupported.} ``Flat slope = accuracy'' has no evidence.
+\item \textbf{No confidence intervals or significance testing.} Correlation differences may be within noise.
+\item \textbf{MAE/RMSE table invites cross-model comparison.} Despite text caveat, side-by-side presentation misleads.
+\item \textbf{5-fold CV procedure undocumented.} Not in paper, not found in code.
+\item \textbf{GP epoch mismatch.} Paper says 500, code default is 200.
+\end{enumerate}
+
+\section{Major Issues}
+
+\begin{enumerate}[label=M\arabic*.]
+\item \textbf{Ensemble comparison is confounded.} Different split, seed, weights, test-set size. Not a clean head-to-head.
+\item \textbf{Target normalization method not stated.} Affects reproducibility.
+\item \textbf{Error data construction not auditable.} How $|P - A|$ is computed is unclear from code.
+\end{enumerate}
+
+\section{Minor Issues}
+
+\begin{enumerate}[label=m\arabic*.]
+\item P-values reported as exactly 0.
+\item Fontspec requires XeLaTeX/LuaLaTeX (not pdfLaTeX).
+\item Limitations section duplicates Threats to Validity content.
+\end{enumerate}
+
+\section{Number of Issues by Severity}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Severity & Count & Examples \\
+\midrule
+High (Blocking) & 6 & H1--H6 \\
+Medium (Major) & 4 & M1--M4 \\
+Low (Minor) & 3 & m1--m3 \\
+\bottomrule
+\textbf{Total} & \textbf{13} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Section Requiring Major Revision}
+
+\textbf{Yes.} Section \ref{sec:results} (Results) and Section \ref{sec:discussion} (Discussion) require major revision. The results section presents the MAE/RMSE side-by-side table without units and interprets flat calibration slopes as accuracy without evidence. The discussion section contains the ensemble size inconsistency (5 vs 10) and the unsupported calibration interpretation. Additionally, the experimental setup section needs to document the CV procedure and target normalization method.
+
+\section{What I Could Not Verify}
+
+\begin{itemize}
+\item Whether \texttt{error\_df.csv} contains $|P - A|$ values or raw targets (code path not fully traced).
+\item SHA256 verification of byte-identical \texttt{primary.pt} (claimed in decisions.md, not independently verified).
+\item 5-fold CV code (not found in tests/).
+\item Whether GP actually trains 500 epochs (code default is 200).
+\item Whether ensemble uses 5 or 10 members (contradictory sources across paper, decisions.md, and code).
+\end{itemize}
+
+\end{document}
