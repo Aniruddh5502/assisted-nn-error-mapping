@@ -29,21 +29,21 @@ The GP leads on 5 of 6 targets in Spearman (all except max\_deformation, where A
 \subsection{Error-Magnitude Accuracy}
 \label{subsec:results_mae_rmse}
 
-MAE and RMSE of predicted error vs actual error:
+MAE and RMSE of predicted error vs actual error, reported per model only:
 
 \begin{center}
-    \begin{tabular}{lccc}
+    \begin{tabular}{lcc}
         \toprule
-        Method      & Space / Units      & MAE range        & RMSE range       \\
+        Method (space / units) & MAE range & RMSE range \\
         \midrule
-        GP          & Normalized target space & 0.0058 -- 0.0083 & 0.0074 -- 0.0135 \\
-        Assisted NN & Normalized target space & 0.0071 -- 0.0101 & 0.0105 -- 0.0167 \\
-        Ensemble    & Raw output space   & 0.0035 -- 0.0054 & 0.0057 -- 0.0200 \\
+        GP (normalized target space) & 0.0058 -- 0.0083 & 0.0074 -- 0.0135 \\
+        Assisted NN (normalized target space) & 0.0071 -- 0.0101 & 0.0105 -- 0.0167 \\
+        Ensemble (raw output space) & 0.0035 -- 0.0054 & 0.0057 -- 0.0200 \\
         \bottomrule
     \end{tabular}
 \end{center}
 
-\textbf{Cross-model caveat:} MAE/RMSE are within-model diagnostics only and are not comparable across models. The GP and Assisted NN predict error in normalized target space (range ~0--0.54), while ensemble variance is reported in raw output space; the scales and units differ. Ensemble MAE/RMSE should not be read as evidence that the ensemble is more accurate than the GP or Assisted NN. The ``Space / Units'' column is included to prevent incorrect cross-model reading.
+\textbf{Cross-model caveat:} MAE/RMSE are within-model diagnostics only and are not comparable across models. GP and Assisted NN predict error in normalized target space (range ~0--0.54), while ensemble variance is reported in raw output space; the scales and units differ. The ensemble's raw-space MAE/RMSE values must not be read as evidence that the ensemble is more accurate than the GP or Assisted NN. Values are presented per-model only; no cross-model ranking by MAE/RMSE is made or implied.
 
 \subsection{Calibration}
 \label{subsec:results_calibration}
@@ -62,11 +62,11 @@ MAE and RMSE of predicted error vs actual error:
     \end{tabular}
 \end{center}
 
-The GP and Assisted NN have flat slopes (near zero). A flat slope means the actual error RMSE changes little across predicted-error bins; this is an observation, not evidence of accuracy. GP calibration \(R^2\) ranges 0.019--0.766 (mode\_2\_freq: \(R^2=0.019\)), meaning the linear fit explains almost no variance for some targets --- flat slope alone does not establish that the model is well calibrated. Ensemble slopes are near 1 (0.790--2.929) with high \(R^2\) (0.767--0.943), indicating good average magnitude tracking across bins. However, because ensemble correlation is weak (Spearman 0.200--0.514), near-1 slope reflects average behavior rather than per-point error identification.
+The GP and Assisted NN have flat slopes (near zero). A flat slope means the actual error RMSE changes little across predicted-error bins. This is an observation about bin-level behavior, not evidence of accuracy: a near-constant error predictor would also produce a flat slope. GP calibration \(R^2\) ranges 0.019--0.766 (mode\_2\_freq: \(R^2=0.019\)), meaning the linear fit explains almost no variance for some targets --- flat slope alone does not establish calibration quality. Ensemble slopes are near 1 (0.790--2.929) with high \(R^2\) (0.767--0.943), indicating good average magnitude tracking across bins. However, because ensemble correlation is weak (Spearman 0.200--0.514), near-1 slope reflects average behavior rather than per-point error identification.
 
-Calibration must be read jointly with correlation and MAE, not in isolation. A flat slope on an accurate model could reflect either small residuals or uninformative near-constant predictions; reliability diagrams or expected calibration error would be needed to distinguish these. No such additional diagnostics are reported here.
+Calibration must be read jointly with correlation, not in isolation. Calibration slope and \(R^2\) cannot distinguish "accurate but flat" predictions from "uninformative but flat" predictions; reliability diagrams or expected calibration error would be needed to distinguish these. No such additional diagnostics are reported here. Calibration should not be used as a standalone ranking criterion.
 
-Calibration should not be used as a standalone ranking criterion.
+\textbf{Confidence intervals:} Correlation values are reported as point estimates on a 190-row test set. With n=190, the standard error of Spearman is approximately 0.07, so GP vs Assisted NN differences of 0.05--0.07 on some targets fall within sampling noise. No significance testing or bootstrap confidence intervals are reported; correlation differences should be read as descriptive, not statistically established.
 
 \subsection{Training Dynamics}
 \label{subsec:results_training}

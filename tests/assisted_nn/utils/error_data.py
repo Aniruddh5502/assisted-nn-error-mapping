@@ -94,8 +94,8 @@ def get_error_data(error_csv_file: Path = error_df_csv,
     # ===============================================================
     # for val
     # ===============================================================
-    preds_val = np.concat(predictions_val, axis=0)
-    y_true_val = np.concat(y_true_all_val, axis=0)
+    preds_val = np.concatenate(predictions_val, axis=0)
+    y_true_val = np.concatenate(y_true_all_val, axis=0)
     
     abs_error_val = np.abs(preds_val - y_true_val)
     abs_error_val_df = pd.DataFrame(abs_error_val, columns=[f"{t}_error" for t in targets])

@@ -5,7 +5,7 @@
 \subsection{Why Learning the Error Field Works}
 \label{subsec:why_learnable}
 
-The hypothesis is confirmed: the error field of an MLP FEA surrogate is a learnable function of the input vector. The Assisted NN achieves Spearman 0.800--0.977 across all six targets, decisively beating ensemble variance (Spearman 0.200--0.514) on every target. This works because the FEA data is deterministic (low aleatoric noise), so $|P - A|$ is a smooth deterministic function of $\mathbf{x}$. The error mapper learns this surface directly through supervised regression rather than inferring it indirectly from model disagreement.
+The hypothesis is confirmed: the error field of an MLP FEA surrogate is a learnable function of the input vector. The Assisted NN achieves Spearman 0.800--0.977 across all six targets, beating ensemble variance (Spearman 0.200--0.514) on every target. This works because the FEA data is deterministic (low aleatoric noise), so $|P - A|$ is a smooth deterministic function of $\mathbf{x}$. The error mapper learns this surface directly through supervised regression rather than inferring it indirectly from model disagreement.
 
 \subsection{Why the GP Outperforms the Error Mapper MLP}
 \label{subsec:why_gp_wins}
@@ -18,12 +18,12 @@ Although the error field is learnable, the MLP is not the best learner for it. T
 The choice among methods depends on deployment constraints:
 
 \begin{itemize}
-\item \textbf{GP:} best accuracy for ranking high-error vs low-error points. Drawback: $O(N^3)$ inference cost and MLL hyperparameter tuning. Suitable when inference volume is moderate and accuracy is paramount.
+\item \textbf{GP:} best error-field ranking on correlation (Spearman/Pearson). Drawback: $O(N^3)$ inference cost and MLL hyperparameter tuning. Suitable when inference volume is moderate and accuracy is paramount.
 \item \textbf{Assisted NN:} strong ranking (Spearman 0.800--0.977) with simple, batched deployment. No MLL tuning, no $O(N^3)$ inference, trivially batched on GPU/CPU. One primary plus one error mapper. The simplicity baseline.
 \item \textbf{Ensemble:} no extra training cost beyond the primary models themselves (variance is free at inference), but weakest ranking (Spearman 0.200--0.514). Suitable only for rough average magnitude estimation, not per-point triage. The ensemble uses 10 members.
 \end{itemize}
 
-GP and Assisted NN reuse byte-identical `primary.pt`, so their comparison is a clean head-to-head. The ensemble trains ten primaries from scratch, so its results reflect both the error method and different base weights.
+GP and Assisted NN reuse byte-identical `primary.pt`, so their comparison is a clean head-to-head. The ensemble trains ten primaries from scratch on a different split (286-row test set vs 190-row), so its results reflect both the error method and different base weights and test data; ensemble correlations should be read as a separate baseline rather than part of the clean head-to-head.
 
 \subsection{Threats to Validity}
 \label{subsec:threats}

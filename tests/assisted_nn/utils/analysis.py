@@ -158,7 +158,7 @@ def get_predicted_error_df(test_dataloaders:DataLoader,
             "error":None
             }
     except Exception as e:
-        {
+        return {
             "success":False,
             "content":None,
             "error":e

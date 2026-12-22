@@ -18,7 +18,7 @@ The six targets are \texttt{max\_stress\_von\_mises}, \texttt{max\_deformation},
 \subsection{Primary Surrogate}
 \label{subsec:primary_surrogate}
 
-The primary surrogate is an MLP with architecture 4--32--32--6: four inputs, two hidden layers of 32 ReLU units, and a linear output layer of six units. Both features and targets are min-max scaled to $[0,1]$ using per-column min and max computed on the training split only. The error field is computed in normalized target space, where errors range approximately 0--0.54. Error prediction is therefore a regression task in normalized units, not raw physical units.
+The primary surrogate is an MLP with architecture 4--32--32--6: four inputs, two hidden layers of 32 ReLU units, and a linear output layer of six units. Both features and targets are min-max scaled to $[0,1]$ using per-column min and max computed on the training split only. Targets are therefore normalized to $[0,1]$ (not z-scored). The error field is computed in normalized target space, where errors range approximately 0--0.54. Error prediction is therefore a regression task in normalized units, not raw physical units.
 
 \subsection{Hypothesis: The Error Field as a Learnable Function}
 \label{subsec:error_field_hypothesis}

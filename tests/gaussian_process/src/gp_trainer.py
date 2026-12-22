@@ -11,7 +11,7 @@ This mirrors the assisted_nn ErrorMapper setup so the head-to-head is fair:
 
 Training protocol:
 - fixed seed 41, full-batch Adam on the exact-GP marginal likelihood
-  (lr 0.1, 500 epochs). The budget is set for MLL convergence: reusing
+  (lr 0.1, 200 epochs). The budget is set for MLL convergence: reusing
   assisted_nn's 40-step MLP budget leaves the GP hyperparameters at
   their initialization (noise ~ 0.3 vs error variance ~ 0.005) and
   badly underfits. See README for the fairness note.
